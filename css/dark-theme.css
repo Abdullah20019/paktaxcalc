@@ -878,3 +878,9 @@ body .animate-pulse,body .animate-ping,body .glow-pulse,body .fade-in,body .fade
 .ptc-solid{background:#0d2019}
 .ptc-solid-footer{background:#0c0d0c}
 body .hidden{display:none!important}
+/* fixed-header clearance: header is taller than the h-20 spacer on mobile
+   (nav padding + 44px touch target + collapsed mobile-menu margin) */
+div.h-20{height:6.5rem!important}
+#mobileMenu{margin-top:0}
+.pt-10{padding-top:2.5rem}
+.gap-10{gap:2.5rem}
