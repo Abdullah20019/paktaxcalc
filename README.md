@@ -4,9 +4,9 @@
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![Status](https://img.shields.io/badge/status-active-success.svg)
 
-Pakistan's most comprehensive **FREE** tax calculator platform. Calculate salary tax, PTA mobile import tax, business tax, Zakat, agricultural tax, sales tax, property tax, and pension in seconds!
+Free Pakistan tax calculators, starting with salary tax for FY 2026-27. Calculate salary tax, PTA mobile import tax, business tax, Zakat, agricultural tax, sales tax, property tax, and pension in seconds!
 
-🌐 **Live Demo:** [https://paktaxcalc.vercel.app](https://paktaxcalc.vercel.app)
+🌐 **Live Demo:** [https://paktaxcalc.com](https://paktaxcalc.com)
 
 ---
 
@@ -24,7 +24,6 @@ Pakistan's most comprehensive **FREE** tax calculator platform. Calculate salary
 ### 🎯 Unique Features
 
 ✅ **Tax Slab Breakdown** - See exactly which tax slab you fall into  
-✅ **Live User Counter** - Real-time active users display  
 ✅ **Quick Calculator Cards** - Instant access to all calculators  
 ✅ **Mobile Optimized** - Perfect experience on all devices  
 ✅ **WhatsApp Sharing** - Share calculations with one click  
@@ -41,14 +40,6 @@ Pakistan's most comprehensive **FREE** tax calculator platform. Calculate salary
 - **SEO:** Schema.org structured data, Open Graph tags
 
 ---
-
-## 📊 SEO Score
-
-- ✅ Meta Tags: Perfect (10/10)
-- ✅ Mobile Responsive: Perfect (10/10)
-- ✅ Schema Markup: WebApp + FAQ Schema
-- ✅ Page Speed: Fast (deferred scripts)
-- 📈 **Overall SEO Score: 73.3% (Grade A)**
 
 ---
 

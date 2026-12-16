@@ -1,133 +1,33 @@
-/* ===== GLOBAL STYLES ===== */
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+/* PakTaxCalc base. Unslop pass 2026-12-16 (unslop by Damir Sokolovsky, CC BY 4.0).
+   Direction: a payroll ledger. Flat graphite surfaces with a faint green tint,
+   one emerald accent, tabular figures, hairline rules. No gradients or glow. */
+:root{
+  --ptc-bg:#101211; --ptc-deep:#0c0d0c; --ptc-card:#171918; --ptc-raised:#1f2120;
+  --ptc-line:rgba(237,237,235,.08); --ptc-text:#ededeb; --ptc-secondary:#a3a8a4;
+  --ptc-muted:#8b918c; --ptc-accent:#10b981; --ptc-accent-ink:#34d399; --ptc-accent-solid:#047857;
+  --ptc-ease:cubic-bezier(0.22,1,0.36,1);
 }
-
-body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    line-height: 1.6;
-    color: #333;
-    background-color: #f8f9fa;
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  line-height:1.6;color:var(--ptc-text);background-color:var(--ptc-bg);
+  font-variant-numeric:tabular-nums;
 }
-
-/* ===== CALCULATOR TABS ===== */
-.calculator-tab {
-    background-color: #f3f4f6;
-    color: #6b7280;
-    transition: all 0.3s ease;
+.calculator-tab{background-color:var(--ptc-raised);color:var(--ptc-secondary);transition:color 150ms var(--ptc-ease),background-color 150ms var(--ptc-ease)}
+.calculator-tab:hover{background-color:#262927;color:var(--ptc-text)}
+.active-tab{background:var(--ptc-accent-solid);color:#fff!important;box-shadow:none}
+.calculator-content{display:none}
+.calculator-content.active{display:block}
+header{background:var(--ptc-deep);box-shadow:none}
+footer{background:var(--ptc-deep)}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ptc-accent-ink);outline-offset:2px}
+input[type="number"],input[type="text"],select{font-variant-numeric:tabular-nums}
+input:focus,select:focus{outline:none;border-color:var(--ptc-accent);box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+.result-highlight{background:#0d2019;border:1px solid rgba(16,185,129,.35);color:#ecfdf5;padding:16px;border-radius:12px;margin-top:16px}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
-
-.calculator-tab:hover {
-    background-color: #e5e7eb;
-    color: #374151;
-}
-
-.active-tab {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white !important;
-    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
-}
-
-/* ===== CALCULATOR CONTENT VISIBILITY ===== */
-.calculator-content {
-    display: none;
-    animation: fadeIn 0.3s ease-in;
-}
-
-.calculator-content.active {
-    display: block;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ===== HEADER ===== */
-header {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
-}
-
-/* ===== BUTTONS ===== */
-button {
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-button:hover {
-    transform: translateY(-2px);
-}
-
-/* ===== INPUT FIELDS ===== */
-input[type="number"],
-input[type="text"],
-select {
-    transition: all 0.3s ease;
-}
-
-input:focus,
-select:focus {
-    outline: none;
-    border-color: #667eea;
-    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
-}
-
-/* ===== RESULTS HIGHLIGHTING ===== */
-.result-highlight {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: white;
-    padding: 1rem;
-    border-radius: 0.75rem;
-    margin-top: 1rem;
-}
-
-/* ===== FOOTER ===== */
-footer {
-    background: linear-gradient(135deg, #1f2937 0%, #111827 100%);
-}
-
-/* ===== SCROLL BEHAVIOR ===== */
-html {
-    scroll-behavior: smooth;
-}
-
-/* ===== ANIMATIONS ===== */
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.5; }
-}
-
-.animate-pulse {
-    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-}
-
-@keyframes blob {
-    0%, 100% { transform: translate(0, 0) scale(1); }
-    33% { transform: translate(30px, -50px) scale(1.1); }
-    66% { transform: translate(-20px, 20px) scale(0.9); }
-}
-
-.animate-blob {
-    animation: blob 7s infinite;
-}
-
-.animation-delay-2000 {
-    animation-delay: 2s;
-}
-
-/* ===== RESPONSIVE DESIGN ===== */
-@media (max-width: 768px) {
-    .calculator-tab {
-        font-size: 0.875rem;
-        padding: 0.75rem 1rem;
-    }
-}
+@media (max-width:768px){.calculator-tab{font-size:.875rem;padding:12px 16px}}

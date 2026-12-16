@@ -775,3 +775,106 @@
     font-weight: 500;
     color: var(--green-primary);
 }
+
+/* ============================================================
+   UNSLOP PASS 2026-12-16 — overrides, loaded after the legacy
+   rules above so the whole site follows one direction:
+   Product: free Pakistan tax calculators for salaried employees
+   Character: exact, plain-spoken, ledger-calm
+   World: payroll desk — salary slip, FBR rate card, green ink
+   Moments: the take-home figure and the slab ladder table
+   Signature: payslip line items separated by hairline rules,
+              Rs. figures in tabular numbers
+   (unslop by Damir Sokolovsky, CC BY 4.0)
+   ============================================================ */
+:root{
+  --bg-primary:#101211; --bg-secondary:#0c0d0c; --bg-card:#171918; --bg-hover:#1f2120;
+  --green-primary:#10b981; --green-light:#34d399; --green-dark:#047857; --green-glow:transparent;
+  --text-primary:#ededeb; --text-secondary:#a3a8a4; --text-muted:#8b918c;
+  --border:rgba(237,237,235,.08); --border-light:rgba(237,237,235,.16);
+  --ptc-ease:cubic-bezier(0.22,1,0.36,1);
+}
+body{background-color:var(--bg-primary);color:var(--text-primary);font-variant-numeric:tabular-nums}
+/* spacing/type: hierarchy from size and color, weights capped at 600 */
+body .font-extrabold,body .font-black{font-weight:600}
+.hero-title{font-size:clamp(2.25rem,5vw,3.5rem);font-weight:600;line-height:1.08;letter-spacing:-.02em}
+.hero-title span{background:none;-webkit-text-fill-color:#34d399;color:#34d399}
+body .uppercase{text-transform:none}
+body .tracking-widest,body .tracking-wider{letter-spacing:.01em}
+/* color: kill gradients, glows, blobs, glass; quiet chrome */
+.dark-hero{background:var(--bg-primary)}
+.dark-hero::before{content:none}
+.dark-header{background:rgba(12,13,12,.97);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--border)}
+body [class*="bg-gradient"]{background-image:none;background-color:#0d2019}
+body [class*="shadow-emerald"],body [class*="shadow-purple"],body [class*="shadow-indigo"]{box-shadow:none}
+body .blur-3xl{display:none}
+.btn-green{background:var(--green-dark);color:#fff;border-radius:8px;padding:12px 20px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:500;box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+  transition:background-color 150ms var(--ptc-ease),transform 150ms var(--ptc-ease)}
+.btn-green:hover{background:#065f46;transform:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.btn-green:active{transform:scale(.98)}
+.btn-outline{border:1px solid var(--border-light);border-radius:8px;padding:12px 20px;min-height:44px;
+  display:inline-flex;align-items:center;justify-content:center;font-weight:500;
+  transition:border-color 150ms var(--ptc-ease),color 150ms var(--ptc-ease)}
+.btn-outline:hover{border-color:var(--green-primary);color:var(--green-light)}
+/* details: radius by size, pills only for dots */
+.slide-tabs-container{border-radius:10px;background:rgba(237,237,235,.04);border:1px solid var(--border);backdrop-filter:none}
+.slide-tabs-cursor,.calc-tabs-cursor{border-radius:8px;background:var(--green-dark);transition:transform 180ms var(--ptc-ease),width 180ms var(--ptc-ease),opacity 180ms var(--ptc-ease)}
+.slide-tab{min-height:36px;display:inline-flex;align-items:center;color:var(--text-secondary)}
+.calc-tabs-wrapper{border-radius:12px}
+.calc-tab{border-radius:8px;min-height:44px}
+.calc-kicker{border-radius:6px;background:transparent;border:1px solid var(--border);color:var(--green-light);
+  font-size:.8125rem;font-weight:500;letter-spacing:.01em;text-transform:none;padding:4px 10px}
+.calc-form-card,.calc-result-card{border-radius:16px;box-shadow:none;border:1px solid var(--border)}
+.calc-form-card::before,.calc-result-card::before{content:none}
+.calc-card{border-radius:12px;transition:border-color 150ms var(--ptc-ease)}
+.calc-card:hover{border-color:var(--border-light);transform:none;box-shadow:none}
+.calc-stat-card,.calc-result-box,.calc-breakdown-item{background:var(--bg-secondary);border:1px solid var(--border);border-radius:12px}
+.calc-note-card{background:#0d2019;border:1px solid rgba(16,185,129,.25);border-radius:12px}
+.calc-result-highlight{background:#0d2019;border:1px solid rgba(16,185,129,.35);border-radius:12px}
+.calc-input,.calc-select{background:#0c0d0c;border:1px solid var(--border-light);border-radius:8px;min-height:48px}
+.calc-input:focus,.calc-select:focus{border-color:var(--green-primary);box-shadow:0 0 0 3px rgba(16,185,129,.18);transform:none}
+.calc-stat-label,.calc-inline-note,.calc-footnote,.calc-breakdown-item span{color:var(--text-muted)}
+.calc-help-text,.calc-note-copy{color:var(--text-secondary)}
+.section-title{font-weight:600}
+.section-title::after{background:var(--green-primary);height:3px;width:48px}
+.faq-item{border-radius:12px}
+.hamburger{width:44px;height:44px;padding:13px 10px}
+.hamburger span{left:10px;right:10px;width:auto}
+.hamburger span:nth-child(1){top:14px}.hamburger span:nth-child(2){top:21px}.hamburger span:nth-child(3){top:28px}
+.hamburger.active span:nth-child(1){top:21px}.hamburger.active span:nth-child(3){top:21px}
+/* motion: one easing, no loops, no transition-all */
+body .transition-all{transition-property:color,background-color,border-color,opacity,transform;transition-duration:150ms;transition-timing-function:var(--ptc-ease)}
+body .animate-pulse,body .animate-ping,body .glow-pulse,body .fade-in,body .fade-in-up,body .slide-in{animation:none}
+.animate-on-scroll{opacity:1;transform:none;transition:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+/* signature: payslip rules + ledger table + trust/related blocks */
+.ptc-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.9375rem}
+.ptc-table caption{text-align:left;color:var(--text-secondary);padding:0 0 12px}
+.ptc-table th,.ptc-table td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:right;white-space:nowrap}
+.ptc-table th:first-child,.ptc-table td:first-child{text-align:left}
+.ptc-table thead th{color:var(--text-muted);font-weight:500;font-size:.8125rem;border-bottom:1px solid var(--border-light)}
+.ptc-table tbody tr:hover{background:rgba(237,237,235,.03)}
+.ptc-table .ptc-net{color:var(--green-light);font-weight:600}
+.ptc-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.ptc-trust{max-width:72rem;margin:48px auto 0;padding:16px 20px;border-top:1px solid var(--border);
+  color:var(--text-muted);font-size:.875rem;line-height:1.6}
+.ptc-trust a{color:var(--green-light);text-decoration:underline;text-underline-offset:3px}
+.ptc-related{max-width:72rem;margin:48px auto 0;padding:0 20px}
+.ptc-related h2{font-size:1.25rem;font-weight:600;color:var(--text-primary);margin-bottom:12px}
+.ptc-related ul{list-style:none;display:grid;gap:8px}
+@media(min-width:768px){.ptc-related ul{grid-template-columns:1fr 1fr}}
+.ptc-related a{display:flex;align-items:center;min-height:44px;padding:10px 14px;border:1px solid var(--border);
+  border-radius:8px;color:var(--text-secondary);text-decoration:none;background:var(--bg-card);
+  transition:border-color 150ms var(--ptc-ease),color 150ms var(--ptc-ease)}
+.ptc-related a:hover{border-color:rgba(16,185,129,.45);color:var(--text-primary)}
+.ptc-section{max-width:72rem;margin:48px auto 0;padding:0 20px;color:var(--text-secondary);line-height:1.7}
+.ptc-section h2{font-size:1.5rem;font-weight:600;color:var(--text-primary);margin:32px 0 12px}
+.ptc-section h3{font-size:1.125rem;font-weight:600;color:var(--text-primary);margin:24px 0 8px}
+.ptc-section p{margin-bottom:12px}
+.ptc-section a{color:var(--green-light)}
+.ptc-solid{background:#0d2019}
+.ptc-solid-footer{background:#0c0d0c}
+body .hidden{display:none!important}
