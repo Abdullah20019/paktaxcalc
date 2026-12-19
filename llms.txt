@@ -25,6 +25,11 @@ Important notes:
 - [Zakat Calculator](https://paktaxcalc.com/zakat-calculator-pakistan.html): Estimate zakat on eligible net wealth above the selected nisab threshold.
 - [Pension Calculator](https://paktaxcalc.com/pension-calculator-pakistan.html): Estimate pension-related amounts for common Pakistan pension scenarios.
 
+- [Salary Increase Calculator](https://paktaxcalc.com/salary-increase-calculator-pakistan.html): Estimate government salary increase, pay fixation and annual increment effects for Pakistan employees.
+- [Salary After Tax Calculator](https://paktaxcalc.com/salary-after-tax-calculator-pakistan.html): Work out monthly take-home pay after salary tax in Pakistan for FY2026-27.
+- [Salary Slip Tax Calculator](https://paktaxcalc.com/salary-slip-tax-calculator-pakistan.html): Check the income tax deducted on a Pakistan salary slip against FY2026-27 slabs.
+- [Embeddable Salary Tax Widget](https://paktaxcalc.com/embed/salary-tax-calculator.html): Free embeddable FY2026-27 salary tax calculator for HR, payroll and finance pages.
+
 ## Tax Guides
 - [Filer vs Non-Filer in Pakistan](https://paktaxcalc.com/blog/filer-vs-non-filer-pakistan.html): Explains the practical tax and transaction differences between filers and non-filers.
 - [How to Become a Filer in Pakistan](https://paktaxcalc.com/blog/how-to-become-filer-in-pakistan.html): Step-by-step overview of joining the filer system in Pakistan.
