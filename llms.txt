@@ -54,6 +54,17 @@ Important notes:
 - [PTA Tax on iPhone 2026](https://paktaxcalc.com/blog/pta-tax-iphone-2026.html): Focused guide for iPhone-specific PTA tax questions in Pakistan.
 - [PTA Check IMEI Online 2026](https://paktaxcalc.com/blog/pta-check-imei-online-2026.html): Explains IMEI checking steps and related PTA verification context.
 
+## Government Pay and Pension
+- [BPS Salary Chart 2026](https://paktaxcalc.com/bps-salary-pakistan-2026.html): BPS-1 to BPS-22 basic pay, increments, 7% ARA-2026 and conveyance under Finance Division OM F.1(2)IMP/2026, with a stage table page per grade (bps-1-salary-pakistan.html to bps-22-salary-pakistan.html).
+- [Annual Increment Chart 2027](https://paktaxcalc.com/annual-increment-chart-2027-pakistan.html): Annual increment by grade due 1 December, including extra ARA-2026.
+- [Federal Government Pension Calculator](https://paktaxcalc.com/federal-government-pension-calculator-pakistan.html): Federal civil pension, commutation and gratuity estimate.
+- [Armed Forces Pension Calculator](https://paktaxcalc.com/armed-forces-pension-calculator-pakistan.html): Military pension, commutation and gratuity estimate.
+- [Pension Increase 2026](https://paktaxcalc.com/pension-increase-2026-pakistan.html): How an announced pension increase applies and how to check the credit.
+- [Jazz Load Tax Calculator](https://paktaxcalc.com/jazz-load-tax-calculator-pakistan.html): Balance after tax on Jazz load; Zong, Telenor and Ufone versions at zong-load-tax-calculator-pakistan.html, telenor-load-tax-calculator-pakistan.html and ufone-load-tax-calculator-pakistan.html.
+- [Tax on 3 Lakh Salary](https://paktaxcalc.com/blog/tax-on-3-lakh-salary-pakistan.html): Rs 34,667 monthly tax; 4 lakh (Rs 62,000) and 5 lakh (Rs 92,000) versions alongside it.
+- [NTN Certificate Download by CNIC](https://paktaxcalc.com/blog/ntn-certificate-download-by-cnic.html): Download the registration certificate from IRIS.
+- [Filer Check Pakistan](https://paktaxcalc.com/blog/filer-check-pakistan.html): ATL status by SMS 9966, IRIS verification or Tax Asaan app.
+
 ## Company
 - [About](https://paktaxcalc.com/about.html): Background on the site and its purpose.
 - [Contact](https://paktaxcalc.com/contact.html): Ways to reach the site team.

@@ -7,7 +7,7 @@ const root = resolve(import.meta.dirname, '..');
 const pages = [root, join(root, 'blog')].flatMap((dir) =>
   readdirSync(dir).filter((name) => name.endsWith('.html')).map((name) => join(dir, name))
 );
-assert.equal(pages.length, 75);
+assert.equal(pages.length, 111);
 
 for (const page of pages) {
   const html = readFileSync(page, 'utf8');
