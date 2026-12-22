@@ -5,6 +5,7 @@ import {load} from 'cheerio'
 import {breakdown,estimate} from '../js/estimates.mjs'
 import {tools} from './catalog.mjs'
 
+if (process.argv.includes('--public')) process.chdir('public')
 const root='https://paktaxcalc.com'
 const read=f=>readFileSync(f,'utf8')
 const files=['','blog/','embed/'].flatMap(dir=>readdirSync(dir||'.').filter(n=>n.endsWith('.html')).map(n=>dir+n))
@@ -65,7 +66,7 @@ assert.deepEqual(JSON.parse(read('search-index.json')).map(x=>x.url).sort(),visi
 assert.equal(read('ads.txt').trim(),'google.com, pub-2426410046563968, DIRECT, f08c47fec0942fa0')
 assert(read('robots.txt').includes('Sitemap: '+root+'/sitemap.xml'))
 
-const scales=JSON.parse(read('scripts/scales.json'))
+const scales=JSON.parse(read(new URL('./scales.json',import.meta.url)))
 for(const [income,tax] of [[0,0],[600000,0],[1200000,6000],[1800000,72000],[2200000,116000],[2400000,156000],[3200000,316000],[4100000,541000],[5600000,976000],[7000000,1424000],[11000000,2824000]])assert.equal(breakdown(income,2027).total,tax)
 assert.equal(breakdown(2400000,2026).total,162000)
 assert.equal(breakdown(10000001,2026).rows.at(-1)[0],'Surcharge')

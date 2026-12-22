@@ -3,7 +3,7 @@
   "scripts": {
     "build:css": "tailwindcss -i ./css/tailwind-input.css -o ./css/tailwind.generated.css --minify",
     "sync:site": "node scripts/publish.mjs",
-    "build": "npm run sync:site && npm run build:css && npm run check:site",
+    "build": "npm run sync:site && npm run build:css && node scripts/package-site.mjs && npm run check:site -- --public",
     "check:browser": "node scripts/browser.mjs",
     "check:site": "node scripts/check-site.mjs"
   },
