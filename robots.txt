@@ -9,8 +9,7 @@ Allow: /images/
 # Sitemap location
 Sitemap: https://paktaxcalc.com/sitemap.xml
 
-# LLM-TXT for AI/LLM crawlers
-LLM-TXT: https://paktaxcalc.com/llms.txt
+# Site overview: https://paktaxcalc.com/llms.txt
 
 # Crawl delay for polite crawling
 Crawl-delay: 1

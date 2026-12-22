@@ -12,6 +12,10 @@ Important notes:
 - [Blog](https://paktaxcalc.com/blog/): Index of guides covering filing, rates, compliance, and common Pakistan tax questions.
 
 ## Calculators
+- [Promotion Salary Calculator](https://paktaxcalc.com/promotion-salary-calculator-pakistan.html): Compare pay stages after a BPS promotion.
+- [Family Pension Calculator](https://paktaxcalc.com/family-pension-calculator-pakistan.html): Estimate a beneficiary's share from an award.
+- [Pension Commutation Calculator](https://paktaxcalc.com/pension-commutation-calculator-pakistan.html): Calculate a lump sum and remaining monthly pension.
+- [Pension Restoration Calculator](https://paktaxcalc.com/pension-restoration-calculator-pakistan.html): Check the restoration month and monthly change against an order.
 - [Salary Tax Calculator](https://paktaxcalc.com/#calculators): Estimate salary tax, deductions, and annual take-home using Pakistan salary tax rules.
 - [PTA Tax Calculator](https://paktaxcalc.com/pta-tax-calculator-pakistan.html): Estimate mobile import and registration taxes for phones in Pakistan.
 - [Freelancer Tax Calculator](https://paktaxcalc.com/freelancer-tax-calculator-pakistan.html): Estimate freelance income tax for local profit or qualifying IT export withholding scenarios.

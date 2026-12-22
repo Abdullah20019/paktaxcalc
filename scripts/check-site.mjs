@@ -1,77 +1,99 @@
-import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
-import vm from 'node:vm';
+import assert from 'node:assert/strict'
+import {existsSync,readFileSync,readdirSync} from 'node:fs'
+import {Script} from 'node:vm'
+import {load} from 'cheerio'
+import {breakdown,estimate} from '../js/estimates.mjs'
+import {tools} from './catalog.mjs'
 
-const root = resolve(import.meta.dirname, '..');
-const pages = [root, join(root, 'blog')].flatMap((dir) =>
-  readdirSync(dir).filter((name) => name.endsWith('.html')).map((name) => join(dir, name))
-);
-assert.equal(pages.length, 111);
-
-for (const page of pages) {
-  const html = readFileSync(page, 'utf8');
-  assert(!html.includes('cdn.tailwindcss.com'), `Development CDN remains: ${page}`);
-  const css = html.match(/<link rel="stylesheet" href="([^"]*tailwind\.generated\.css)">/);
-  assert(css, `Missing generated CSS: ${page}`);
-  assert(existsSync(resolve(page, '..', css[1])), `Broken CSS path: ${page}`);
-  assert(html.includes('G-SQ6C7S157Q'), `Missing GA4 tag: ${page}`);
-  const head = html.split('</head>')[0];
-  const adsenseSnippet = 'adsbygoogle.js?client=ca-pub-2426410046563968';
-  assert.equal(head.split(adsenseSnippet).length - 1, 1, `AdSense snippet must appear once in <head>: ${page}`);
-  for (const script of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
-    if (script[1].includes('json')) JSON.parse(script[2]);
-    else if (!script[1].includes('src=')) new vm.Script(script[2], { filename: page });
-  }
-  for (const link of html.matchAll(/\bhref=["']([^"']+)["']/g)) {
-    const href = link[1];
-    if (/^(https?:|mailto:|tel:|#|javascript:|data:)/.test(href)) continue;
-    const path = href.split(/[?#]/)[0];
-    if (!path) continue;
-    let target = path.startsWith('/') ? join(root, path) : resolve(page, '..', path);
-    if (path.endsWith('/')) target = join(target, 'index.html');
-    assert(existsSync(target), `Broken internal link: ${page} -> ${href}`);
-  }
+const root='https://paktaxcalc.com'
+const read=f=>readFileSync(f,'utf8')
+const files=['','blog/','embed/'].flatMap(dir=>readdirSync(dir||'.').filter(n=>n.endsWith('.html')).map(n=>dir+n))
+const visible=[],titles=new Set(),descs=new Set(),ids=new Map(),links=[],errors=[]
+const check=(ok,msg)=>{if(!ok)errors.push(msg)}
+const guides=files.filter(f=>f.startsWith('blog/')&&f!=='blog/index.html')
+const footer=['about','contact','disclaimer','terms-conditions','privacy-policy']
+let tags=0
+for(const f of files){
+ const html=read(f),$=load(html),path='/'+f.replace(/(^|\/)index\.html$/,'$1')
+ const test=(ok,what)=>check(ok,f+' '+what)
+ const all=$('[id]').map((i,e)=>e.attribs.id).get()
+ ids.set(path,new Set(all))
+ test(all.length===ids.get(path).size,'duplicate IDs '+all.filter((k,i)=>all.indexOf(k)!==i))
+ test($('h1').length===1&&$('title').length===1&&$('meta[name=description]').length===1,'headings or metadata')
+ test(!html.includes('cdn.tailwindcss.com'),'development CDN')
+ test(!/search intent|keyword deserves|fits consumer search|why searchers|same deadline keyword/i.test($('[data-content]').text()),'editorial placeholder')
+ for(const s of $('script:not([src])')){
+   const body=$(s).html()
+   if(s.attribs.type?.includes('json'))JSON.parse(body)
+   else if(s.attribs.type!=='module')new Script(body,{filename:f})
+ }
+ for(const a of $('[href],[src]')){
+   const url=new URL(a.attribs.href||a.attribs.src,root+path)
+   if(url.origin===root)links.push([f,url])
+ }
+ const noindex=$('meta[name=robots]').attr('content')?.includes('noindex')
+ if(!noindex)visible.push(path)
+ if(f.startsWith('embed/')){
+   test(noindex&&!html.includes('adsbygoogle'),'embed indexing or ad tag')
+   continue
+ }
+ const title=$('title').text(),desc=$('meta[name=description]').attr('content')
+ test(title&&!titles.has(title),'duplicate or empty title '+title)
+ test(desc&&!descs.has(desc),'duplicate or empty description '+desc)
+ titles.add(title);descs.add(desc)
+ test($('main').length===1&&$('link[rel=canonical]').attr('href')===root+path,'canonical or main')
+ test($('meta[property="og:url"]').attr('content')===root+path,'og:url')
+ test($('script[type="application/ld+json"]').length===1,'schema')
+ if(guides.includes(f))test($('time[datetime]').length===1&&html.includes('"datePublished":'),'publication date')
+ test($('head script[src="https://www.googletagmanager.com/gtag/js?id=G-SQ6C7S157Q"]').length===1&&html.split("gtag('config','G-SQ6C7S157Q')").length===2,'GA4')
+ const ads=$('head script[async][crossorigin="anonymous"][src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2426410046563968"]')
+ test(ads.length===1&&html.split('adsbygoogle.js').length===2,'AdSense')
+ tags+=ads.length
+ for(const name of footer)test($('footer a[href="/'+name+'.html"]').length===1,'footer '+name)
+ if(f==='blog/index.html')for(const guide of guides)test($('.listing a[href="/'+guide+'"]').length===1,'listing '+guide)
+ if(f==='calculators.html')for(const k of Object.keys(tools))test($('.listing a[href="/'+(k==='index'?'':k+'-calculator-pakistan.html')+'"]').length===1,'tool '+k)
+ if(f==='index.html')test(html.indexOf('data-tool="salary"')>0&&html.indexOf('data-tool="salary"')<html.indexOf('class="popular"'),'calculator order')
 }
-
-const home = readFileSync(join(root, 'index.html'), 'utf8');
-assert(home.indexOf('<!-- Calculators Section -->') < home.indexOf('<!-- How It Works Section - SEO Content -->'));
-assert(home.indexOf('<!-- How It Works Section - SEO Content -->') < home.indexOf('Other Calculators'));
-const start = home.indexOf('const CURRENT_EOBI_MINIMUM_PENSION =');
-const end = home.indexOf('// PTA Tax Calculator', start);
-assert(start > 0 && end > start);
-
-function salaryEstimate(salary, year, period, provident = 0, eobi = 0) {
-  const elements = new Map();
-  for (const [id, value] of Object.entries({
-    monthlySalary: salary, annualBonus: 0, providentFund: provident,
-    salaryTaxYear: year, salaryInputPeriod: period, eobi
-  })) elements.set(id, { value });
-  for (const id of ['salary-grossAnnual', 'salary-annualTax', 'salary-monthlyTax', 'salary-monthlyDeductions', 'salary-netMonthly', 'salary-effectiveRate']) {
-    elements.set(id, { textContent: '' });
-  }
-  elements.set('salary-slabBreakdown', {
-    children: [], replaceChildren() { this.children = []; },
-    append(child) { this.children.push(child); },
-    get childElementCount() { return this.children.length; }
-  });
-  const context = {
-    document: {
-      getElementById: (id) => elements.get(id),
-      createElement: () => ({ append() {} })
-    },
-    formatNumber: (number) => number.toLocaleString('en-PK')
-  };
-  vm.createContext(context);
-  vm.runInContext(home.slice(start, end) + '\ncalculateSalaryTax();', context);
-  return Object.fromEntries([...elements].map(([key, element]) => [key, element.textContent]));
+for(const [f,url] of links){
+ const path=url.pathname.replace(/\/index\.html$/,'/')
+ check(existsSync(path.slice(1)+(path.endsWith('/')?'index.html':'')),f+' broken '+path)
+ if(url.hash&&ids.has(path))check(ids.get(path).has(decodeURIComponent(url.hash.slice(1))),f+' missing '+path+url.hash)
 }
+const xml=load(read('sitemap.xml'),{xml:true})
+assert.deepEqual(xml('loc').map((i,e)=>xml(e).text()).get().sort(),visible.map(u=>root+u).sort())
+assert.deepEqual(JSON.parse(read('search-index.json')).map(x=>x.url).sort(),visible.sort())
+assert.equal(read('ads.txt').trim(),'google.com, pub-2426410046563968, DIRECT, f08c47fec0942fa0')
+assert(read('robots.txt').includes('Sitemap: '+root+'/sitemap.xml'))
 
-assert.equal(salaryEstimate(100000, '2027', 'monthly')['salary-annualTax'], 'Rs. 6,000');
-assert.equal(salaryEstimate(150000, '2027', 'monthly')['salary-annualTax'], 'Rs. 72,000');
-assert.equal(salaryEstimate(1800000, '2027', 'annual')['salary-monthlyTax'], 'Rs. 6,000');
-assert.equal(salaryEstimate(200000, '2027', 'monthly')['salary-annualTax'], 'Rs. 156,000');
-assert.equal(salaryEstimate(200000, '2026', 'monthly')['salary-annualTax'], 'Rs. 162,000');
-assert.equal(salaryEstimate(150000, '2027', 'monthly', 10, 407)['salary-annualTax'], 'Rs. 72,000');
-
-console.log(`Checked ${pages.length} pages, inline scripts, JSON-LD, CSS paths, section order and salary examples.`);
+const scales=JSON.parse(read('scripts/scales.json'))
+for(const [income,tax] of [[0,0],[600000,0],[1200000,6000],[1800000,72000],[2200000,116000],[2400000,156000],[3200000,316000],[4100000,541000],[5600000,976000],[7000000,1424000],[11000000,2824000]])assert.equal(breakdown(income,2027).total,tax)
+assert.equal(breakdown(2400000,2026).total,162000)
+assert.equal(breakdown(10000001,2026).rows.at(-1)[0],'Surcharge')
+const example=(tool,x,want)=>{
+ const {value}=estimate(tool,x,scales)
+ if(typeof want==='number')assert(Math.abs(value-want)<1e-6,tool+' '+value+' vs '+want)
+ else assert.equal(value,want)
+}
+example('salary',{salary:1800000,period:'annual',bonus:0,pf:10,eobi:407,year:2027},128593)
+example('salary',{salary:100000,period:'monthly',bonus:120000,pf:0,eobi:0,year:2027},98400)
+example('increase',{mode:'quick',grade:1,basic:13550},4762.6)
+example('increase',{mode:'detail',grade:1,stage:0,other:0,removed:0,adjustment:0,deductions:0},4762.6)
+example('increase',{mode:'private',basic:100000,kind:'percent',raise:10,bonus:0,deductions:0},8900)
+example('promotion',{grade:1,next:2,basic:16500},16600)
+example('pension',{amount:85000,scheme:'civil',years:30,rate:0},59500)
+example('pension',{amount:80000,scheme:'service',award:60,rate:25,factor:10},36000)
+example('pension',{amount:20000,scheme:'eobi',years:20,minimum:10000},10000)
+example('restoration',{start:'2024-01-31',months:1,current:20000,amount:1000},'29 Feb 2024')
+example('commutation',{amount:40000,rate:25,factor:12},30000)
+example('family',{amount:60000,rate:50,share:50},15000)
+example('load',{amount:115,mode:'load',usage:'19.5'},100)
+example('load',{amount:100,mode:'balance',usage:'19.5'},115)
+example('gst',{amount:118,mode:'remove',gst:'18'},100)
+example('gst',{amount:100,mode:'add',gst:'custom',rate:0},100)
+example('cash',{amount:50000,status:'nonAtl'},0)
+example('cash',{amount:100000,status:'nonAtl'},800)
+example('cash',{amount:100000,status:'atl'},0)
+assert.throws(()=>estimate('slip',{amount:1,tax:2,pf:0,eobi:0,other:0}),RangeError)
+console.log({pages:files.length,guides:guides.length,tags,links:links.length,indexedURLs:visible.length,errors:errors.length})
+if(errors.length)console.error(errors.slice(0,50))
+assert.equal(errors.length,0)
