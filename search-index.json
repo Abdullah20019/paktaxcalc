@@ -1,13 +1,5 @@
 [
   {
-    "title": "About PakTaxCalc",
-    "url": "/about.html",
-    "cat": "Personal finance",
-    "desc": "How Abdullah Masood maintains PakTaxCalc, checks estimates and handles corrections.",
-    "kw": "About PakTaxCalc | PakTaxCalc",
-    "featured": false
-  },
-  {
     "title": "Agricultural tax calculator",
     "url": "/agricultural-tax-calculator-pakistan.html",
     "cat": "Business",
@@ -712,22 +704,6 @@
     "featured": false
   },
   {
-    "title": "Contact PakTaxCalc",
-    "url": "/contact.html",
-    "cat": "Personal finance",
-    "desc": "Report a calculation problem or suggest a correction to a Pakistan tax guide.",
-    "kw": "Contact PakTaxCalc | PakTaxCalc",
-    "featured": false
-  },
-  {
-    "title": "Disclaimer",
-    "url": "/disclaimer.html",
-    "cat": "Personal finance",
-    "desc": "Understand the limits of our financial estimates and where to confirm an official assessment.",
-    "kw": "Disclaimer | PakTaxCalc",
-    "featured": false
-  },
-  {
     "title": "Family pension calculator",
     "url": "/family-pension-calculator-pakistan.html",
     "cat": "Pensions",
@@ -830,14 +806,6 @@
     "desc": "Find a pension restoration date from the approved start and period. Check month-end dates, pension after restoration and delayed payments in Pakistan.",
     "kw": "Pension Restoration Calculator Pakistan | PakTaxCalc",
     "featured": true
-  },
-  {
-    "title": "Privacy policy",
-    "url": "/privacy-policy.html",
-    "cat": "Personal finance",
-    "desc": "How PakTaxCalc handles calculator inputs, advertising cookies, analytics and contact messages.",
-    "kw": "Privacy policy | PakTaxCalc",
-    "featured": false
   },
   {
     "title": "Promotion salary calculator",
@@ -957,14 +925,6 @@
     "cat": "Mobile",
     "desc": "Check Telenor balance after a Rs. 100 recharge in Pakistan. Calculate credited balance, estimated usage tax and the load needed for a bundle or target amount.",
     "kw": "Rs 100 Load = Rs 72.77 | Telenor Calculator 2026",
-    "featured": false
-  },
-  {
-    "title": "Terms and conditions",
-    "url": "/terms-conditions.html",
-    "cat": "Personal finance",
-    "desc": "Terms for using PakTaxCalc calculators, sharing links and interpreting estimates.",
-    "kw": "Terms and conditions | PakTaxCalc",
     "featured": false
   },
   {

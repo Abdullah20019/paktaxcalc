@@ -1,3 +1,4 @@
+import {reviewNotes} from './review-notes.mjs'
 import {expanded,taxCard,annualTables,slabs,common} from './pay-guides.mjs'
 import {filename,paths,sources,guides,dirbs,card} from './opportunities.mjs'
 import {examples,vehicleGuide,optimise,supplement,cluster} from './search-content.mjs'
@@ -111,7 +112,7 @@ for(const file of files.sort()){
  }
  const published=url===taxCard?'2026-12-23':$('meta[property="article:published_time"]').attr('content')||$('time').attr('datetime')||(publishedInMay.has(slug)?'2026-05-14':slug==='pta-tax-guide-2026'?'2026-02-17':undefined)
  const existing=$('.ptc-related a,.related a').map((i,e)=>new URL($(e).attr('href'),domain+url).pathname).get()
- pages.push({file,slug,url,guide,grade,tool,title,heading,desc,intro:intro||desc,published,existing,cat,$,noindex:slug==='petrol-price-in-pakistan'})
+ pages.push({file,slug,url,guide,grade,tool,title,heading,desc,intro:intro||desc,published,existing,cat,$,noindex:['petrol-price-in-pakistan','about','contact','privacy-policy','terms-conditions','disclaimer'].includes(slug)})
 }
 pages.forEach(optimise)
 const byURL=new Map(pages.map(p=>[p.url,p]))
@@ -144,6 +145,8 @@ function references(p){
  if(p.cat==='Filing'||/sales-tax/.test(p.slug))source=link('https://iris.fbr.gov.pk/','FBR IRIS')+' · '+source
  if(/pta/.test(p.slug))source=link(dirbs,'FBR guidance on PTA DIRBS')
  if(/zakat|agricultural|petrol/.test(p.slug))source=link('/about.html','How estimates work')
+ if(p.tool==='vehicle'||p.slug==='vehicle-token-tax-guide-pakistan')source='Checked 23 December 2026 · '+link('https://download1.fbr.gov.pk/Docs/20266291261044366FinanceAct2026.pdf','Finance Act 2026, section 2, ICT Table 2 (page 528)')
+ if(['ntn-registration-guide-pakistan','verify-ntn-number-pakistan'].includes(p.slug))source='Checked 23 December 2026 · '+link('https://iris.fbr.gov.pk/#verifications','IRIS verifications')+' · '+link('https://www.fbr.gov.pk/categ/check-active-taxpayer-status/51147/30859/71169','FBR instructions for ATL status')
  if(p.tool==='load')source='Advance tax checked 23 December 2026 · '+link(card,'FBR section 236')+' · Usage rate is an example.'
  if(p.tool==='pta'||/pta-|imei/.test(p.slug))source='Registration procedure checked 23 December 2026 · '+source
  if(p.url===taxCard)source='Rates checked 23 December 2026 · '+link(card,'FBR withholding card')+' · '+source
@@ -315,7 +318,6 @@ function draw(p){
  const entity={name:heading,url:canonical,description:p.desc}
  if(guide||url===taxCard)graph.push({...entity,'@type':'Article',headline:heading,datePublished:p.published,author:{'@type':'Person',name:'Abdullah Masood',url:domain+'/about.html'},mainEntityOfPage:canonical,image:domain+'/og-image.jpg'})
  if(tool&&!guide)graph.push({...entity,'@type':'WebApplication',applicationCategory:'FinanceApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:0,priceCurrency:'PKR'}})
- if(url==='/')graph.push({'@type':'WebSite',name:'PakTaxCalc',url:domain+'/'})
  const original=articleForFAQ(p)
  const questionsForSchema=[...original,...(p.faq||[])]
  if(questionsForSchema.length)graph.push({'@type':'FAQPage',mainEntity:questionsForSchema.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))})
@@ -361,7 +363,7 @@ ${p.published?'<meta property="article:published_time" content="'+esc(p.publishe
  const chartControls=url===chart||url===bps?'<div class="filters"><input type="search" aria-label="Find BPS grade" id="findGrade" placeholder="Find a grade, e.g. 17…">'+link('/increments.svg','Download increment chart').replace('<a ','<a download ')+'</div>':''
  const home=url==='/'?'<h2>Monthly tax on common salaries in Pakistan</h2><p>FY 2026-27, rounded to whole rupees. Select a salary to see its full calculation.</p>'+common()+'<p>Keep a '+link(taxCard,'printable tax card')+' or compare past schedules from FBR · '+annualTables+'.</p><h2>More pay and tax tools</h2><p>'+[paths.increment,paths.rental,paths.wht,paths.gratuity,paths.leave,paths.punjab,paths.punjabToken,mobile,chart].map(u=>link(u,byURL.get(u).heading)).join(' · ')+'</p>':''
  const anchor=({'Salary':'Salary tax calculator','Government pay':'Income tax calculator Pakistan','Filing':'Pakistan tax calculator'})[cat]||'Tax calculator'
- const copy=directoryPage?directory(p):`<div class="reading"><article><div class="prose">${chartControls}${home}${method}${supplement(p,scales)}<div data-content>${article}</div>${examples(p,scales)}${questions}</div>${info[slug]?'':references(p)}</article>${info[slug]?'':related(p)}</div>`
+ const copy=directoryPage?directory(p):`<div class="reading"><article><div class="prose">${chartControls}${home}${method}${supplement(p,scales)}<div data-content>${article}</div>${examples(p,scales)}${reviewNotes(p.file)}${questions}</div>${info[slug]?'':references(p)}</article>${info[slug]?'':related(p)}</div>`
  return `${head}
 <body>${header(p)}
 <main id="main-content" class="wrap ${guide?'article-page':''}">

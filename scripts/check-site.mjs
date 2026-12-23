@@ -15,7 +15,9 @@ const visible=[],titles=new Set(),descs=new Set(),ids=new Map(),links=[],errors=
 const check=(ok,msg)=>{if(!ok)errors.push(msg)}
 const guides=files.filter(f=>f.startsWith('blog/')&&f!=='blog/index.html')
 const footer=['about','contact','disclaimer','terms-conditions','privacy-policy']
-let tags=0
+const labels=new Map(),incoming=new Map(),questionsSeen=new Map()
+const allowedTypes=new Set(['BreadcrumbList','Article','WebApplication','FAQPage'])
+let tags=0,blocks=0,entities=0,minWords=Infinity
 for(const f of files){
  const html=read(f),$=load(html),path='/'+f.replace(/(^|\/)index\.html$/,'$1')
  const test=(ok,what)=>check(ok,f+' '+what)
@@ -34,37 +36,65 @@ for(const f of files){
    const url=new URL(a.attribs.href||a.attribs.src,root+path)
    if(url.origin===root)links.push([f,url])
  }
+ for(const el of $('main a[href]:not(.listing a,nav a)')){
+   const dest=new URL(el.attribs.href,root+path)
+   if(dest.origin!==root||dest.pathname===path)continue
+   if(!incoming.has(dest.pathname))incoming.set(dest.pathname,new Set())
+   incoming.get(dest.pathname).add(path)
+ }
+ for(const tag of ['h1','title']){
+   const label=$(tag).text().trim().replace(/\s+/g,' ').toLowerCase()
+   test(label&&!labels.has(label),'empty or duplicate '+tag+' '+(labels.get(label)||''))
+   labels.set(label,f)
+ }
  const noindex=$('meta[name=robots]').attr('content')?.includes('noindex')
  if(!noindex)visible.push(path)
  if(f.startsWith('embed/')){
    test(noindex&&!html.includes('adsbygoogle'),'embed indexing or ad tag')
    continue
  }
+ if(footer.includes(f.slice(0,-5)))test(noindex,'utility page indexing')
  const title=$('title').text(),desc=$('meta[name=description]').attr('content')
  test(title&&!titles.has(title),'duplicate or empty title '+title)
  test(desc&&!descs.has(desc),'duplicate or empty description '+desc)
  titles.add(title);descs.add(desc)
  test(title.length<=60&&title.toLowerCase()!==$('h1').text().toLowerCase(),'title length or H1 duplication')
  const schema=JSON.parse($('script[type="application/ld+json"]').text())
+ const types=schema['@graph'].map(node=>node['@type'])
+ blocks++
+ entities+=types.length
+ test(new Set(types).size===types.length&&types.every(t=>allowedTypes.has(t)),'unexpected or repeated schema type')
  const entity=t=>schema['@graph'].find(n=>n['@type']===t)
  test(schema['@context']==='https://schema.org','schema context')
  const crumbs=entity('BreadcrumbList')?.itemListElement
  test(crumbs?.length>=2&&crumbs.every((item,i)=>item.position===i+1&&item.name&&item.item.startsWith(root+'/')),'breadcrumb data')
+ for(const item of crumbs||[]){
+   test(item['@type']==='ListItem','breadcrumb type')
+   links.push([f,new URL(item.item)])
+ }
  const article=entity('Article'),app=entity('WebApplication')
  if(guides.includes(f)||path===taxCard)test(article?.url===root+path&&article.author?.name&&article.headline&&Date.parse(article.datePublished),'article data')
  if($('[data-tool]').length&&!guides.includes(f))test(app?.url===root+path&&app.name&&app.offers.price===0&&app.offers.priceCurrency==='PKR'&&app.operatingSystem,'calculator data')
+ if(article)test(article.headline===$('h1').text()&&article.author['@type']==='Person'&&article.image===root+'/og-image.jpg'&&article.mainEntityOfPage===root+path,'article identity')
+ if(app)test(app.name===$('h1').text()&&app.offers['@type']==='Offer'&&app.applicationCategory==='FinanceApplication','application schema')
  const questions=entity('FAQPage')?.mainEntity||[]
+ if(entity('FAQPage'))test(questions.length>0,'empty FAQ')
+ for(const q of questions){
+   test(q.name?.trim()&&q.acceptedAnswer?.text?.trim()&&!questionsSeen.has(q.name),'empty or repeated FAQ '+q.name)
+   questionsSeen.set(q.name,f)
+ }
  const body=$('main').text().replace(/\s+/g,' ')
  for(const q of questions)test(q['@type']==='Question'&&q.acceptedAnswer?.['@type']==='Answer'&&body.includes(q.name)&&body.includes(q.acceptedAnswer.text),'FAQ does not match visible text '+q.name)
- if(!noindex&&!footer.includes(f.slice(0,-5))){
+ if(!noindex){
    test(desc.length>=150&&desc.length<=160,'description length '+desc.length)
    if(path==='/'||path===taxCard||Object.values(paths).includes(path))test(questions.length>=2,'missing FAQ')
    if(path===taxCard||Object.values(paths).includes(path))test(read('llms.txt').includes(root+path),'missing llms entry')
    test(!$('table').toArray().some(el=>!$(el).parents('.scroll').length),'table without scroll container')
    const copy=$('main').clone()
-   copy.find('script,style,noscript,select,[hidden],details:not([open])').remove()
+   copy.find('nav,form,button,script,style,noscript,select,[hidden],details:not([open]),.related,.sources,.review,[data-tool],.actions,.filters').remove()
    copy.find('*').append(' ')
-   const words=copy.text().trim().split(/\s+/).length
+   const words=copy.text().trim().split(/\s+/).filter(word=>/[\p{L}\p{N}]/u.test(word)).length
+   minWords=Math.min(minWords,words)
    test(words>=1500,'visible words '+words)
  }
  test($('main').length===1&&$('link[rel=canonical]').attr('href')===root+path,'canonical or main')
@@ -80,6 +110,7 @@ for(const f of files){
  if(f==='calculators.html')for(const k of Object.keys(tools))test($('.listing a[href="/'+(k==='index'?'':filename(k))+'"]').length===1,'tool '+k)
  if(f==='index.html')test(html.indexOf('data-tool="salary"')>0&&html.indexOf('data-tool="salary"')<html.indexOf('class="popular"'),'calculator order')
 }
+for(const path of visible)check(incoming.get(path)?.size>=2,path+' needs contextual links from two distinct pages')
 for(const [f,url] of links){
  const path=url.pathname.replace(/\/index\.html$/,'/')
  check(existsSync(path.slice(1)+(path.endsWith('/')?'index.html':'')),f+' broken '+path)
@@ -147,11 +178,15 @@ example('gratuity',{basic:75000,other:0,years:4,months:6,extra:'no'},300000)
 example('gratuity',{basic:75000,other:0,years:4,months:6,extra:'yes'},375000)
 example('leave',{policy:'federal',basic:90000,other:0,days:365,divisor:30},1095000)
 assert.throws(()=>estimate('leave',{policy:'federal',days:366}),RangeError)
+// Finance Act 2026, section 2, ICT Table 2
+example('vehicle',{cc:'small',amount:4000000},20000)
+example('vehicle',{cc:'medium',amount:4000000},10000)
+example('vehicle',{cc:'large',amount:4000000},14000)
 example('punjabToken',{cc:'medium',amount:1000000,floor:4000},4000)
 example('punjabToken',{cc:'large',amount:4000000,floor:0},16000)
 example('punjab',{first:60000,second:66000,third:72000,award:60,rate:20,factor:10},31680)
 example('payslip',{basic:75000,rent:15000,medical:5000,travel:5000,other:0,method:'auto',fund:3000,deductions:0},96500)
 assert.throws(()=>estimate('slip',{amount:1,tax:2,pf:0,eobi:0,other:0}),RangeError)
-console.log({pages:files.length,guides:guides.length,tags,links:links.length,indexedURLs:visible.length,errors:errors.length})
+console.log({pages:files.length,guides:guides.length,tags,blocks,entities,minWords,links:links.length,indexedURLs:visible.length,errors:errors.length})
 if(errors.length)console.error(errors.slice(0,50))
 assert.equal(errors.length,0)

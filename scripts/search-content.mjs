@@ -82,6 +82,8 @@ export function optimise(p){
  if(p.title.toLowerCase()===p.heading.toLowerCase())p.heading='Guide to '+p.heading
  p.desc=summaries[p.file.slice(0,-5)]||summaries[key]||p.desc
  p.faq=faq[tool]||qa[key]||(!guide&&calculatorQuestions[tool])
+ if(tool==='pension'&&slug.startsWith('armed'))p.faq=[['Where do I find the percentage for a service pension?','Use the percentage on the sanctioned service award. If the document shows only the gross amount, use that amount in the commutation calculator.']]
+ if(tool==='pension'&&slug.startsWith('federal'))p.faq=[['How does a late revision affect my federal pension estimate?','Replace the pensionable amounts for the months covered by the revision and recalculate the average. Check the amended award for any change in the approved baseline.']]
  if(tool==='load')p.faq=[['How much credit does a Rs. 115 '+p.heading.split(' ')[0]+' recharge add?','The 15% tax-inclusive example gives Rs. 100 of account credit. The cash difference is Rs. 15. Actual credit can also reflect advance recovery or immediate package activation.']]
  if(tool==='pta')p.faq=[['Where do I find the actual PTA tax amount?','Check the assessed amount through the official customs service. The handset price and brand cannot establish a binding registration charge. Use the official amount option to calculate the combined cost.']]
 }
