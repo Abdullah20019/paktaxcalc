@@ -1,3 +1,6 @@
+import {expanded,taxCard,annualTables,slabs,common} from './pay-guides.mjs'
+import {filename,paths,sources,guides,dirbs,card} from './opportunities.mjs'
+import {examples,vehicleGuide,optimise,supplement,cluster} from './search-content.mjs'
 import {readFileSync as read,writeFileSync as write,readdirSync,mkdirSync,copyFileSync,existsSync} from 'node:fs'
 import {load} from 'cheerio'
 import {tools,notes} from './catalog.mjs'
@@ -31,8 +34,13 @@ for(const [pkg,font] of [['@fontsource-variable/plus-jakarta-sans','plus-jakarta
  copyFileSync('node_modules/'+pkg+'/files/'+font+'.woff2','fonts/'+font+'.woff2')
  copyFileSync('node_modules/'+pkg+'/LICENSE','fonts/'+font+'.txt')
 }
+const newGuides=guides(scales)
 function category(s){
+ if(s.startsWith('leave-encashment'))return 'Government pay'
+ if(s.startsWith('gratuity'))return 'Salary'
+
  if(/pension/.test(s))return 'Pensions'
+ if(/salary-increment|job-offer/.test(s))return 'Salary'
  if(/bps|increment|promotion|government|salary-increase/.test(s))return 'Government pay'
  if(/-load-tax|pta|imei/.test(s))return 'Mobile'
  if(/salary|salaried|allowances|slip/.test(s))return 'Salary'
@@ -45,8 +53,9 @@ const salaryExamples=JSON.parse(read('scripts/salary-examples.json'))
 // These older posts recorded their original publication dates only in JSON-LD.
 const publishedInMay=new Set(['atl-vs-non-atl-salaried-person-pakistan','file-return-if-salaried-pakistan','how-employer-calculates-salary-tax-pakistan','income-tax-on-allowances-pakistan','salary-after-tax-pakistan','salary-arrears-tax-pakistan','salary-tax-monthly-vs-annual-pakistan','tax-credits-for-salaried-persons-pakistan'])
 const files=['','blog/'].flatMap(d=>readdirSync(d||'.').filter(n=>n.endsWith('.html')).map(n=>d+n))
+if(!files.includes(taxCard.slice(1)))files.push(taxCard.slice(1))
 for(const key of Object.keys(tools)){
- const path=key==='index'?'index.html':key+'-calculator-pakistan.html'
+ const path=filename(key)
  if(!files.includes(path))files.push(path)
 }
 function cut(t){
@@ -58,12 +67,17 @@ for(const file of files.sort()){
  const $=load(existsSync(file)?read(file,'utf8'):'')
  const path=file.slice(0,-5),slug=path.split('/').at(-1),url='/'+file.replace(/(^|\/)index\.html$/,'$1')
  const guide=path.startsWith('blog/')&&slug!=='index',cat=path==='index'?'Salary':category(slug)
- const key=slug.replace(/-calculator-pakistan$/,'')
- const entry=guide?null:tools[key]
+ const key=file===filename('salary-slip-generator')?'salary-slip-generator':slug.replace(/-calculator-pakistan$/,'')
+ const entry=guide||info[path]?null:tools[key]
  let title=titles[slug]||tidy($('head title').text()),heading=tidy($('h1').text()),desc=$('meta[name=description]').attr('content')
  let intro,tool=entry?.[0]
  const grade=slug.match(/^bps-(\d+)-/)?.[1]
- if(guide){
+ if(url===taxCard){
+   heading='Pakistan tax card for FY 2026-27'
+   title='Pakistan Tax Card 2026-27 | FBR Salary & Withholding Rates'
+   desc='Print a Pakistan tax card for FY 2026-27. Compare salary slabs, monthly deductions, rent, cash withdrawal and selected ATL and non-ATL withholding tax rates.'
+   intro='Rs. 100,000 monthly salary gives Rs. 500 monthly tax. Print the salary bands and selected withholding rates for July 2026 through June 2027.'
+ }else if(guide){
    const amount=slug.match(/^tax-on-([\d-]+)(-lakh)?-salary-/)
    intro=leads[slug]
    if(amount){
@@ -95,10 +109,11 @@ for(const file of files.sort()){
    title='BPS Salary Chart Pakistan 2026-27 | Grades 1 to 22'
    desc='Compare federal basic pay, stage increments and maximum pay for BPS-1 through BPS-22. Open your grade for detailed salary examples.'
  }
- const published=$('meta[property="article:published_time"]').attr('content')||$('time').attr('datetime')||(publishedInMay.has(slug)?'2026-05-14':slug==='pta-tax-guide-2026'?'2026-02-17':undefined)
+ const published=url===taxCard?'2026-12-23':$('meta[property="article:published_time"]').attr('content')||$('time').attr('datetime')||(publishedInMay.has(slug)?'2026-05-14':slug==='pta-tax-guide-2026'?'2026-02-17':undefined)
  const existing=$('.ptc-related a,.related a').map((i,e)=>new URL($(e).attr('href'),domain+url).pathname).get()
  pages.push({file,slug,url,guide,grade,tool,title,heading,desc,intro:intro||desc,published,existing,cat,$,noindex:slug==='petrol-price-in-pakistan'})
 }
+pages.forEach(optimise)
 const byURL=new Map(pages.map(p=>[p.url,p]))
 const navItems=[['/','Salary tax'],[salary,'Pay increase'],[pension,'Pensions'],['/calculators.html','All tools'],['/blog/','Guides']]
 const brand='<a href="/" class="brand" translate="no"><img width="40" height="40" src="/images/paktaxcalc-logo.png" alt=""><span>Pak<b>Tax</b>Calc</span></a>'
@@ -118,22 +133,26 @@ function listing(list){
 function directory(p){
  const guides=p.url==='/blog/'
  const items=pages.filter(q=>!info[q.slug]&&q.url!=='/blog/'&&q.guide===guides)
- const order=[salary,pension,mobile,chart,bps,...newURLs]
- items.sort((a,b)=>(order.includes(a.url)?order.indexOf(a.url):20)-(order.includes(b.url)?order.indexOf(b.url):20)||a.heading.localeCompare(b.heading,'en',{numeric:true}))
+ const order=[salary,paths.bps,paths.payslip,pension,mobile,chart,bps,taxCard,paths.reverse,paths.offers,paths.increment,paths.rental,paths.wht,paths.leave,paths.gratuity,paths.punjab,paths.punjabToken,...newURLs]
+ items.sort((a,b)=>(order.includes(a.url)?order.indexOf(a.url):100)-(order.includes(b.url)?order.indexOf(b.url):100)||a.heading.localeCompare(b.heading,'en',{numeric:true}))
  return '<div class="filters"><input id="filter" type="search" aria-label="Filter by name" placeholder="Search by name…"><select aria-label="Choose topic" id="topic"><option value="">All topics</option>'+[...new Set(items.map(q=>q.cat))].sort().map(t=>'<option>'+t+'</option>').join('')+'</select></div><p role="status" id="count"></p>'+listing([...new Set(items)])
 }
 function references(p){
  let source=link(fbr+'Budget2026-27/FinanceAct.html','Finance Act 2026')+' · '+link(fbr+'withholding-tax-rate-card/174298/174301','FBR withholding cards')
- if(p.cat==='Pensions')source=link(finance+'circulars/circular_01012025_2.pdf','Federal pensionable pay')+' · '+link(finance+'circulars/circular_22012025.pdf','Family pension clarification')+' · '+link(finance+'publications/compenduim_of_pension_rules_2018.pdf','Pension rules and tables (2018)')+' · '+link('https://www.eobi.gov.pk/','EOBI')
+ if(p.cat==='Pensions')source=link(finance+'circulars/circular_01012025_2.pdf','Federal pensionable pay')+' · '+link(finance+'circulars/circular_22012025.pdf','Family pension clarification')+' · '+link(finance+'publications/compenduim_of_pension_rules_2018.pdf','Pension rules and tables (2018)')
  if(p.cat==='Government pay')source=link(finance+'circulars/REVISION_OF_BASIC_PAY_SCALES_2026.pdf','Federal pay scales')+' · '+link(finance+'circulars/REVISION_IN_THE_RATES_OF_CONVEYANCE_ALLOWANCE_BPS_1_22.pdf','Conveyance')+' · '+link(finance+'circulars/GRANT_OF_DISPARITY_REDUCTION_ALLOWANCE_2026.pdf','DRA')
  if(p.cat==='Filing'||/sales-tax/.test(p.slug))source=link('https://iris.fbr.gov.pk/','FBR IRIS')+' · '+source
- if(/pta/.test(p.slug))source=link('https://dirbs.pta.gov.pk/','PTA DIRBS')
+ if(/pta/.test(p.slug))source=link(dirbs,'FBR guidance on PTA DIRBS')
  if(/zakat|agricultural|petrol/.test(p.slug))source=link('/about.html','How estimates work')
+ if(p.tool==='load')source='Advance tax checked 23 December 2026 · '+link(card,'FBR section 236')+' · Usage rate is an example.'
+ if(p.tool==='pta'||/pta-|imei/.test(p.slug))source='Registration procedure checked 23 December 2026 · '+source
+ if(p.url===taxCard)source='Rates checked 23 December 2026 · '+link(card,'FBR withholding card')+' · '+source
+ if(sources[p.tool])source='Sources checked 23 December 2026 · '+sources[p.tool]
  return '<div class="sources">'+source+'<p>Maintained by '+link('/about.html','Abdullah Masood')+' · '+link('/contact.html','Report a correction')+'</p></div>'
 }
 function related(p){
  const family=p.cat==='Pensions'?[pension,'/federal-government-pension-calculator-pakistan.html',...newURLs.slice(0,3),'/armed-forces-pension-calculator-pakistan.html']:p.cat==='Government pay'?[salary,bps,chart,newURLs[3]]:p.cat==='Filing'?['/blog/ntn-registration-guide-pakistan.html','/blog/ntn-certificate-download-by-cnic.html','/blog/verify-ntn-number-pakistan.html','/blog/filer-check-pakistan.html']:p.cat==='Salary'?['/','/salary-after-tax-calculator-pakistan.html','/blog/fbr-salary-tax-slabs-2025-26.html']:p.cat==='Mobile'?[p.slug.includes('pta')?'/pta-tax-calculator-pakistan.html':mobile]:[]
- const list=[...new Set([...family,...p.existing,...pages.filter(q=>q.cat===p.cat&&q.guide!==p.guide).map(q=>q.url)])].map(u=>byURL.get(u)).filter(q=>q&&q!==p&&!q.noindex).slice(0,6)
+ const list=[...new Set([...cluster(p),...family,...p.existing.filter(u=>!info[u.slice(1,-5)]&&u!=='/blog/'),...pages.filter(q=>q.cat===p.cat&&q.guide!==p.guide&&!info[q.file.slice(0,-5)]).map(q=>q.url)])].map(u=>byURL.get(u)).filter(q=>q&&q!==p&&!q.noindex).slice(0,6)
  return '<section class="related"><h2>Related tools and guides</h2>'+list.map(q=>link(q.url,q.heading)).join('')+'</section>'
 
 }
@@ -200,6 +219,21 @@ function article(p){
  return clean(body.html())
 }
 function articleContents(p){
+ if(p.grade||p.url===chart){
+   const body=p.$('[data-content]')
+   if(p.grade)body.find('p').filter((i,e)=>/last drawn basic|the last basic is the anchor|On pension, finishing at/i.test(p.$(e).text())).remove()
+   if(p.url===chart)body.find('p').each((i,e)=>{
+     const el=p.$(e)
+     if(el.text().includes('pension rests on last drawn'))el.html(el.html().replace('pension rests on last drawn basic pay, so increments earned before retirement raise the base','a covered federal pension uses the last 24 months of pensionable emoluments, so the effect depends on how many months included the increment'))
+   })
+ }
+ if(p.slug==='pension-increase-2026-pakistan')p.$('[data-content] section').filter((i,e)=>/Pension increase basics|Pension increase worked examples/.test(e.attribs['aria-label'])).remove()
+ if(p.url==='/')p.$('[data-content] h2').filter((i,e)=>p.$(e).text().startsWith('What Changed in FY')).parent().remove()
+ if(p.url===taxCard)return expanded.taxCard
+ if(expanded[p.tool])return expanded[p.tool]
+ if(newGuides[p.tool])return newGuides[p.tool]
+ if(p.slug==='vehicle-token-tax-guide-pakistan')return vehicleGuide()
+
  const $=p.$
  if(p.guide&&/^tax-on-[0-9]/.test(p.slug))return article(p)
  if(p.guide&&$('[data-content]').length){
@@ -256,13 +290,14 @@ function articleContents(p){
 const incrementRows=Object.entries(scales).map(([g,d])=>[g,d[5],number(d[5]*1.07)])
 write('increments.svg','<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1160" viewBox="0 0 800 1160"><rect width="800" height="1160" fill="#fff"/><g font-family="sans-serif" font-size="22" fill="#13362f"><text x="40" y="60" font-size="32">Federal annual increments · BPS 2026</text><text x="40" y="110">Grade</text><text x="240" y="110">Basic increment</text><text x="510" y="110">Including 7% relief</text>'+incrementRows.map(([g,v,t],i)=>'<g transform="translate(40 '+(160+i*44)+')"><text>BPS-'+g+'</text><text x="200">Rs. '+number(v)+'</text><text x="470">Rs. '+t+'</text></g>').join('')+'<text x="40" y="1140">PakTaxCalc · Eligible federal stages only</text></g></svg>')
 function slabTable(){
- let floor=0
- const rows=bands[2027].map(([limit,rate])=>{
-   const row='<tr><td>'+money(floor)+'</td><td>'+(isFinite(limit)?money(limit):'No limit')+'</td><td>'+money(breakdown(floor,2027).total)+'</td><td>'+rate+'%</td></tr>'
-   floor=limit
-   return row
+ return '<h2>Income tax slabs in Pakistan for FY 2026-27</h2><p>Start with the current base tax and multiply only the amount above the lower limit by the current rate. The last column compares the older rate on that slice.</p>'+slabs()
+}
+function articleForFAQ(p){
+ const $=p.$
+ return $('[data-content] details').toArray().flatMap(e=>{
+   const q=tidy($(e).children('summary').text()),a=tidy($(e).children('p').text())
+   return q.endsWith('?')&&a?[[q,a]]:[]
  })
- return '<h2>Salary tax slabs for FY 2026-27</h2><p>Find the row for your annual taxable salary. Start with the base tax, then apply the rate only to the amount above the lower limit.</p><div class="scroll" tabindex="0"><table><thead><tr><th>Above</th><th>Up to</th><th>Base tax</th><th>Rate</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div><p>For example, '+link('/blog/tax-on-2-lakh-salary-pakistan.html','Rs. 200,000 a month')+' is Rs. 2,400,000 a year. Add 20% of Rs. 200,000 to Rs. 116,000 for an annual tax of Rs. 156,000.</p>'
 }
 function draw(p){
  const directoryPage=p.url==='/blog/'||p.slug==='calculators'
@@ -275,11 +310,16 @@ function draw(p){
    crumbs.push([url,heading])
  }
  const canonical=domain+url
- const graph=url==='/'?[]:[{'@type':'BreadcrumbList',itemListElement:crumbs.map(([u,name],i)=>({'@type':'ListItem',position:i+1,name,item:domain+u}))}]
+ if(url==='/')crumbs.push(['/#calculators','Salary tax calculator'])
+ const graph=[{'@type':'BreadcrumbList',itemListElement:crumbs.map(([u,name],i)=>({'@type':'ListItem',position:i+1,name,item:domain+u}))}]
  const entity={name:heading,url:canonical,description:p.desc}
- if(guide)graph.push({...entity,'@type':'Article',headline:heading,datePublished:p.published,author:{'@type':'Person',name:'Abdullah Masood',url:domain+'/about.html'},mainEntityOfPage:canonical,image:domain+'/og-image.jpg'})
+ if(guide||url===taxCard)graph.push({...entity,'@type':'Article',headline:heading,datePublished:p.published,author:{'@type':'Person',name:'Abdullah Masood',url:domain+'/about.html'},mainEntityOfPage:canonical,image:domain+'/og-image.jpg'})
  if(tool&&!guide)graph.push({...entity,'@type':'WebApplication',applicationCategory:'FinanceApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:0,priceCurrency:'PKR'}})
  if(url==='/')graph.push({'@type':'WebSite',name:'PakTaxCalc',url:domain+'/'})
+ const original=articleForFAQ(p)
+ const questionsForSchema=[...original,...(p.faq||[])]
+ if(questionsForSchema.length)graph.push({'@type':'FAQPage',mainEntity:questionsForSchema.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))})
+ const questions=p.faq?'<section data-faq><h2>Questions and answers</h2>'+p.faq.map(([q,a])=>'<h3>'+esc(q)+'</h3><p>'+esc(a)+'</p>').join('')+'</section>':''
  const head=`<!doctype html>
 <html lang="en-PK" data-theme="light">
 <head>
@@ -291,7 +331,7 @@ function draw(p){
 <link rel="canonical" href="${canonical}">
 <meta property="og:url" content="${canonical}">
 <meta property="og:site_name" content="PakTaxCalc">
-<meta property="og:type" content="${guide?'article':'website'}">
+<meta property="og:type" content="${guide||url===taxCard?'article':'website'}">
 <meta name="twitter:card" content="summary_large_image">
 ${['og','twitter'].map(prefix=>Object.entries({title:p.title,description:p.desc,image:domain+'/og-image.jpg'}).map(([k,v])=>'<meta '+(prefix==='og'?'property':'name')+'="'+prefix+':'+k+'" content="'+esc(v)+'">').join('\n')).join('\n')}
 ${p.published?'<meta property="article:published_time" content="'+esc(p.published)+'">':''}
@@ -307,27 +347,40 @@ ${p.published?'<meta property="article:published_time" content="'+esc(p.publishe
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-SQ6C7S157Q')</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2426410046563968" crossorigin="anonymous"></script>
 </head>`
- const widget=tool?form(tool,slug.startsWith('armed')?'service':'civil',scales)+'\n'+(['increase','promotion'].includes(tool)?'<script type="application/json" id="scales">'+JSON.stringify(scales)+'</script>':'')+'<script type="module" src="/js/workspace.mjs"></script>':''
+ const widget=tool?form(tool,slug.startsWith('armed')?'service':'civil',scales)+'\n'+(['increase','promotion','bps'].includes(tool)?'<script type="application/json" id="scales">'+JSON.stringify(scales)+'</script>':'')+'<script type="module" src="/js/workspace.mjs"></script>':''
  const lead=`<div class="intro"><h1>${esc(heading)}</h1>${guide?'<small>Abdullah Masood'+(p.published?' · <time datetime="'+p.published+'">'+p.published.slice(0,10)+'</time>':'')+'</small>':''}<p>${esc(p.intro)}</p></div>`
  const article=directoryPage?'':articleContents(p)
+   .replace(/<a href="https:\/\/download1.fbr.gov.pk\/Docs\/20258181281745641WHT-RateCard.pdf"[^>]*>[^<]*<\/a>/g,link(card,'FBR withholding card for FY 2026-27'))
+   .replace(/<a href="https:\/\/dirbs.pta.gov.pk\/?"[^>]*>[^<]*<\/a>/g,link(dirbs,'FBR mobile registration guidance'))
+   .replace(/<a href="https:\/\/www.nadra.gov.pk"[^>]*>[^<]*<\/a>/g,'NADRA')
+   .replace(/<a href="https:\/\/download1.fbr.gov.pk"[^>]*>[^<]*<\/a>/g,link(fbr,'FBR'))
  const method=notes[tool]&&!guide?'<h2>'+notes[tool][0]+'</h2><p>'+notes[tool].slice(1).join('</p><p>')+'</p>':''
- const favorites=url==='/'?'<section class="popular"><h2>Frequently used calculators</h2>'+listing([salary,pension,mobile,chart].map(u=>byURL.get(u)))+'</section>':''
+ const trust=url==='/'?'<small class="review">Updated for FY 2026-27 · Last reviewed 23 December 2026 · '+link(card,'FBR slabs')+' · Maintained by '+link('/about.html','Abdullah Masood')+' · '+link('/contact.html','Report a correction')+'</small>':''
+ const print=url===taxCard?'<div class="actions"><button id="printCard">Print / Save tax card as PDF</button></div>':''
+ const favorites=url==='/'?'<section class="popular"><h2>Frequently used calculators</h2>'+listing([salary,paths.bps,paths.payslip,pension,paths.reverse,paths.offers].map(u=>byURL.get(u)))+'</section>':''
  const chartControls=url===chart||url===bps?'<div class="filters"><input type="search" aria-label="Find BPS grade" id="findGrade" placeholder="Find a grade, e.g. 17…">'+link('/increments.svg','Download increment chart').replace('<a ','<a download ')+'</div>':''
- const copy=directoryPage?directory(p):`<div class="reading"><article><div class="prose">${chartControls}${url==='/'?slabTable():''}${method}<div data-content>${article}</div></div>${info[slug]?'':references(p)}</article>${info[slug]?'':related(p)}</div>`
+ const home=url==='/'?'<h2>Monthly tax on common salaries in Pakistan</h2><p>FY 2026-27, rounded to whole rupees. Select a salary to see its full calculation.</p>'+common()+'<p>Keep a '+link(taxCard,'printable tax card')+' or compare past schedules from FBR · '+annualTables+'.</p><h2>More pay and tax tools</h2><p>'+[paths.increment,paths.rental,paths.wht,paths.gratuity,paths.leave,paths.punjab,paths.punjabToken,mobile,chart].map(u=>link(u,byURL.get(u).heading)).join(' · ')+'</p>':''
+ const anchor=({'Salary':'Salary tax calculator','Government pay':'Income tax calculator Pakistan','Filing':'Pakistan tax calculator'})[cat]||'Tax calculator'
+ const copy=directoryPage?directory(p):`<div class="reading"><article><div class="prose">${chartControls}${home}${method}${supplement(p,scales)}<div data-content>${article}</div>${examples(p,scales)}${questions}</div>${info[slug]?'':references(p)}</article>${info[slug]?'':related(p)}</div>`
  return `${head}
 <body>${header(p)}
 <main id="main-content" class="wrap ${guide?'article-page':''}">
 ${url==='/'?'':'<nav class="crumb" aria-label="Breadcrumb">'+crumbs.slice(0,-1).map(([u,t])=>link(u,t)).join(' / ')+' / '+esc(heading)+'</nav>'}
 ${lead}
+${trust}${print}
+${url==='/'?'<details class="extras"><summary>View FBR salary tax slabs for 2026-27</summary><div class="prose">'+slabTable()+'</div></details>':''}
 ${widget}
 ${favorites}
 ${copy}
-</main>${footer}
+</main>${footer.replace('<nav aria-label="Company">','<nav aria-label="Company">'+link('/',anchor))}
 </body></html>\n`
 }
 const rendered=pages.map(p=>[p.file,draw(p).replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n')])
 for(const [file,html] of rendered)write(file,html)
 const visible=pages.filter(p=>!p.noindex)
-write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+visible.map(p=>'  <url><loc>'+domain+p.url+'</loc></url>').join('\n')+'\n</urlset>\n')
-write('search-index.json',JSON.stringify(visible.map(p=>({title:p.heading,url:p.url,cat:p.cat,desc:p.desc,kw:p.title,featured:['/',salary,mobile,pension,chart,...newURLs].includes(p.url)})),null,2)+'\n')
+const today=new Date().toISOString().slice(0,10)
+const llms=read('llms.txt','utf8').split('\n## Payroll and withholding')[0].trimEnd()
+write('llms.txt',llms+'\n\n## Payroll and withholding\n'+[...Object.values(paths),taxCard].map(u=>'- ['+byURL.get(u).heading+']('+domain+u+')').join('\n')+'\n')
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+visible.map(p=>'  <url><loc>'+domain+p.url+'</loc><lastmod>'+today+'</lastmod></url>').join('\n')+'\n</urlset>\n')
+write('search-index.json',JSON.stringify(visible.map(p=>({title:p.heading,url:p.url,cat:p.cat,desc:p.desc,kw:p.title,featured:['/',salary,mobile,pension,chart,...Object.values(paths),...newURLs].includes(p.url)})),null,2)+'\n')
 console.log('Generated',pages.length,'pages and',visible.length,'sitemap entries')

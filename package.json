@@ -5,7 +5,8 @@
     "sync:site": "node scripts/publish.mjs",
     "build": "npm run sync:site && npm run build:css && node scripts/package-site.mjs && npm run check:site -- --public",
     "check:browser": "node scripts/browser.mjs",
-    "check:site": "node scripts/check-site.mjs"
+    "check:site": "node scripts/check-site.mjs",
+    "check:external": "node scripts/check-external.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

@@ -1,4 +1,6 @@
+import {additions} from './opportunities.mjs'
 export const tools={
+...additions,
 'index':['salary','Salary tax calculator for Pakistan','Enter your gross pay to see monthly income tax and take-home pay under the FBR salary slabs.','Salary Tax Calculator Pakistan 2026-27 | PakTaxCalc'],
 'salary-increase':['increase','Salary increase calculator Pakistan 2026-27','Check your revised federal basic pay, compare June and July payslips or calculate a private sector raise after tax.','Salary Increase Calculator Pakistan 2026-27 | BPS-2026'],
 'pension':['pension','Pension calculator Pakistan','Compare monthly pension and commutation estimates for federal civil, armed forces and EOBI cases using your service records.'],

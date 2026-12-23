@@ -1,7 +1,9 @@
+import {requiredGross,scalePay,withholding,payments} from './payroll.mjs'
 // Marginal rates in ascending order. Each limit applies only to income in its band.
 export const bands = {
   2027: [[600000,0],[1200000,1],[2200000,11],[3200000,20],[4100000,25],[5600000,29],[7000000,32],[Infinity,35]],
   2026: [[600000,0],[1200000,1],[2200000,11],[3200000,23],[4100000,30],[Infinity,35]],
+  2025: [[600000,0],[1200000,5],[2200000,15],[3200000,25],[4100000,30],[Infinity,35]],
   business: [[600000,0],[1200000,15],[1600000,20],[3200000,30],[5600000,40],[Infinity,45]]
 }
 export function breakdown(income, year) {
@@ -15,7 +17,7 @@ export function breakdown(income, year) {
     floor=limit
   }
   if(income>10000000 && String(year)!=='2027'){
-    const surcharge=total*(year==='business'?.1:.09)
+    const surcharge=total*(String(year)==='2026'?.09:.1)
     rows.push(['Surcharge',surcharge])
     total+=surcharge
   }
@@ -35,9 +37,10 @@ function pay(x){
   return result('Monthly take-home pay',net,[
     ['Monthly gross',gross],['Income tax per month',tax],['Other deductions',deductions],
     ['Annual income with bonus',annual],['Annual income tax',total],['Effective tax rate',pct(total,annual)],
+    ['Annual take-home incl. bonus',annual-total-deductions*12],['Marginal slab rate',bands[x.year].find(([limit])=>annual<=limit)[1]+'%'],
     ...(x.bonus?[['Extra tax from bonus',total-breakdown(annual-x.bonus,x.year).total]]:[]),
     ...rows.map(([label,v])=>['Band · '+label,v])],
-    'Annual tax is spread over 12 months. Take-home excludes the one-off bonus.',[net,tax,deductions])
+    'Annual tax is spread over 12 months. Regular monthly take-home excludes the one-off bonus.',[net,tax,deductions])
 }
 function increase(x,scales){
   if(x.mode==='private'){
@@ -69,6 +72,86 @@ function increase(x,scales){
 export function estimate(tool,x,scales){
   const a=x.amount, rate=x.rate/100
   switch(tool){
+    case 'rental':{
+      check(Number.isInteger(x.months),'Use a whole number of paid months.')
+      const gross=a*x.months
+      const tax=withholding(x.owner==='company'?'companyRent':'rent',gross,x.status==='atl',breakdown)
+      return result('Section 155 annual withholding',tax,[['Gross rent',gross],['Average per paid month',tax/x.months],['Total rent after deduction',gross-tax],['Net per paid month',a-tax/x.months],['Effective rate',pct(tax,gross)]],'Assumes a prescribed payer. Monthly amounts are averages. Final income tax may differ.')
+    }
+    case 'reverse':{
+      const gross=requiredGross(a,x.deductions,x.pf,breakdown)
+      const tax=breakdown(gross*12,2027).total/12, fund=gross*x.pf/100
+      return result('Required monthly gross',gross,[['Annual gross',gross*12],['Monthly tax',tax],['Provident fund',fund],['Fixed deductions',x.deductions],['Monthly take-home',gross-tax-fund-x.deductions]],'Minimum whole-rupee gross under FY 2026-27 bands. No bonus or tax credits.')
+    }
+    case 'offers':{
+      const current=12*a+x.currentBonus,offer=12*x.offer+x.offerBonus
+      const oldTax=breakdown(current,2027).total,tax=breakdown(offer,2027).total
+      const before=current-oldTax-12*x.currentCost,after=offer-tax-12*x.offerCost
+      return result('Annual difference after costs',after-before,[['Current annual gross',current],['Offer annual gross',offer],['Current tax',oldTax],['Offer tax',tax],['Current annual take-home',current-oldTax],['Offer annual take-home',offer-tax],['Current after costs',before],['Offer after costs',after],['Monthly difference incl. bonus',(after-before)/12]],'Positive means more cash with the offer. Both packages use twelve months at FY 2026-27 rates.')
+    }
+    case 'increment':{
+      check(Number.isInteger(x.months),'Use whole months from 1 to 12.')
+      const rise=a*x.rate/100,base=12*a+x.bonus,extra=rise*x.months
+      const tax=breakdown(base+extra,2027).total-breakdown(base,2027).total
+      const next=a+rise
+      return result('Gain per raised payslip',rise-tax/x.months,[['Monthly gross increase',rise],['Revised monthly gross',next],['Extra gross this year',extra],['Extra income tax',tax],['Extra take-home this year',extra-tax],['Full-year net monthly pay',next-breakdown(next*12+x.bonus,2027).total/12]],'Extra tax spread over the raised months. Bonus stays fixed. Excludes non-tax deductions.')
+    }
+    case 'punjabToken':{
+      if(x.cc==='small'){
+        const years=x.event==='register'?0:x.elapsed
+        check(Number.isInteger(years),'Use whole financial years confirmed by Excise.')
+        return result('Punjab lump sum',20000-2000*years,[['Base charge',20000],['Rebate',years*2000]],'Up to 1,000 cc at registration or transfer within ten years. Confirm credited years.')
+      }
+      const percent=x.cc==='medium'?.3:.4, charge=a*percent/100
+      return result('Punjab annual token estimate',Math.max(charge,x.floor),[['Invoice value',a],['Applicable percentage',percent+'%'],['Invoice calculation',charge],['Prior annual rate entered',x.floor]],x.floor?'Uses the higher amount. Other fees excluded.':'Invoice component only. A higher former rate may apply. Confirm the minimum with Excise.')
+    }
+    case 'bps':{
+      const {basic,relief,travel}=scalePay(x.grade,x.stage,scales)
+      const transport=x.travel==='yes'?travel:0
+      const gross=basic+relief+transport+x.other
+      const tax=breakdown(gross*12,2027).total/12
+      const net=gross-tax-x.deductions
+      check(net>=0,'Deductions exceed pay after estimated tax.')
+      const data=result('BPS-'+x.grade+' monthly take-home',net,[['Basic pay',basic],['ARA 2026 (7%)',relief],['Conveyance',transport],['Other taxable pay',x.other],['Gross salary',gross],['Estimated income tax',tax],['Other deductions',x.deductions]],'Federal rates. Assumes twelve equal taxable payments.',[net,tax,x.deductions])
+      data.stages=Array.from({length:scales[x.grade][3]+1},(_,i)=>[i,scalePay(x.grade,i,scales).basic])
+      return data
+    }
+    case 'payslip':{
+      const govt=x.template==='public'
+      const gross=x.basic+x.rent+x.medical+x.travel+x.other
+      const tax=x.method==='auto'?Math.round(breakdown(gross*12,2027).total*100/12)/100:x.tax
+      const cuts=tax+x.fund+x.deductions
+      check(gross>=cuts,'Total deductions exceed gross earnings.')
+      return result(govt?'Government pay slip · net pay':'Private salary slip · net pay',gross-cuts,[
+        [govt?'Office':'Company',x.company],['Employee',x.employee],['Designation',x.role],['Pay month',x.month],
+        [govt?'Basic pay (BPS)':'Basic salary',x.basic],['House rent',x.rent],['Medical',x.medical],['Conveyance',x.travel],['Other earnings',x.other],['Gross pay',gross],
+        [x.method==='auto'?'Estimated income tax':'Income tax',tax],[govt?'GP fund':'Provident fund',x.fund],['Other deductions',x.deductions],['Total deductions',cuts],
+        [govt?'Drawing officer':'Payroll sign-off','________________']
+      ],'Draft for review. Only the employer can certify this slip.')
+    }
+    case 'wht':{
+      const tax=withholding(x.payment,a,x.status==='atl',breakdown)
+      const flat=payments[x.payment][x.status==='atl'?1:2]
+      return result('Withholding tax',tax,[['Payment',payments[x.payment][0]],['Gross amount',a],['Rate',flat?flat+'%':'Progressive'],['Effective rate',pct(tax,a)],['After withholding',a-tax]],'FY 2026-27. Use the taxable base for this section. Check thresholds, exemptions and special categories first.')
+    }
+    case 'gratuity':{
+      check(Number.isInteger(x.years)&&Number.isInteger(x.months),'Use whole years and months of eligible service.')
+      const units=x.years+(x.months>6||x.months===6&&x.extra==='yes'?1:0)
+      const wage=x.basic+x.other
+      return result('Gross gratuity estimate',units*wage,[['Admissible 30-day wages',wage],['Years credited',String(units)],['Completed years',x.years*wage],['Additional period',(units-x.years)*wage]],'Punjab Standing Order 12(6). Use only covered service outside qualifying fund periods. Before tax.')
+    }
+    case 'leave':{
+      check(Number.isInteger(x.days),'Enter whole approved leave days.')
+      check(x.policy!=='federal'||x.days<=365,'Federal LPR cannot exceed 365 days here.')
+      const base=x.basic+x.other
+      return result('Gross leave encashment',base*x.days/x.divisor,[['Eligible monthly pay',base],['Daily estimate',base/x.divisor],['Approved days',String(x.days)],['Divisor',String(x.divisor)]],'Uses your payroll divisor. Confirm sanctioned days and any tax before relying on this estimate.')
+    }
+    case 'punjab':{
+      const mean=(x.first+x.second+x.third)/3
+      const gross=mean*x.award/100
+      const cut=gross*rate
+      return result('Monthly pension after exchange',gross-cut,[['Three July average',mean],['Approved pension rate',x.award+'%'],['Gross monthly pension',gross],['Monthly amount exchanged',cut],['One-time commutation',cut*12*(x.factor||0)]],'Punjab defined benefit cases only. Use the sanctioned rate, share and factor. Later increases excluded.')
+    }
     case 'salary':return pay(x)
     case 'increase':return increase(x,scales)
     case 'promotion':{
@@ -115,6 +198,7 @@ export function estimate(tool,x,scales){
       return result('Estimated zakat',net>=x.nisab?net*.025:0,[['Assets',assets],['Net eligible wealth',net],['Nisab',x.nisab]],'Assumes the holding period and other conditions are met.')
     }
     case 'pta':{
+      if(x.method==='actual')return result('Cost including assessed duty',a*x.usd+x.assessed,[['Converted purchase',a*x.usd],['Official amount entered',x.assessed]],'Add shipping and card fees separately.')
       const value=a*x.usd, band=[30,100,200,350,500,Infinity].findIndex(v=>a<=v)
       const fixed=(x.method==='passport'?[430,3200,9580,12200,17800,27600]:[550,4323,11561,14661,23420,37007])[band]
       const tax=fixed+(band>2?value*.17:0)

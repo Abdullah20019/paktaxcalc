@@ -133,3 +133,5 @@
     update()
   }
 })()
+
+document.getElementById('printCard')?.addEventListener('click',()=>window.print())

@@ -166,7 +166,7 @@ input[aria-invalid=true]{border-color:var(--ptc-danger)}
 .legend span{margin-left:10px}
 .legend:before,.legend span:before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
 .popular,.reading{margin-top:48px}
-.listing{display:grid;grid-template-columns:1fr 1fr;column-gap:44px;border-top:1px solid var(--line);margin-top:20px}
+.listing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:44px;border-top:1px solid var(--line);margin-top:20px}
 .listing a{position:relative;padding:20px 32px 20px 0;border-bottom:1px solid var(--line);font-weight:600;color:var(--ink);content-visibility:auto;contain-intrinsic-size:auto 112px}
 .listing a:hover{color:var(--green);text-decoration:none}
 .listing i{position:absolute;right:4px;top:20px;color:var(--green);font-style:normal}
@@ -263,4 +263,25 @@ progress::-webkit-progress-value{background:var(--green)}
  body:has(.workspace) :is(.workspace form,.reading,.intro p){display:none!important}
  .workspace,.reading,.workspace aside{display:block;border:0}
  body,html,.workspace,.workspace aside{background:white!important;color:black!important;--soft:#222;--ink:#111;--green:#000;--ptc-muted:#333}
+}
+.ledger .line b{min-width:0;overflow-wrap:anywhere}
+[data-tool=payslip] .entry{grid-column:auto}
+[data-tool=payslip] .entry:nth-child(-n+4),[data-tool=payslip] .entry:has(select){grid-column:1/-1}
+@media(max-width:540px){[data-tool=payslip] .entry{grid-column:1/-1}}
+@media print{
+ body:has([data-tool=payslip]) .intro{display:none}
+ [data-tool=payslip] aside{padding:0}
+ [data-tool=payslip] .line{padding:6px 0}
+}
+.review{margin:-18px 0 10px}
+.review a{text-decoration:underline}
+@media print{
+ body:has(#printCard) .scroll{overflow:visible}
+ body:has(#printCard) :is(td,th){min-width:0;padding:5px;font-size:11px}
+ body:has(#printCard) tr{break-inside:avoid}
+ body:has(#printCard) h2{break-after:avoid}
+}
+@media screen {
+ .prose .scroll:has(tbody tr:nth-child(16)){max-height:62vh}
+ .prose .scroll thead th{position:sticky;top:0;z-index:1}
 }

@@ -11,7 +11,7 @@ const read=v=>Number(v.replace(/,/g,''))
 function render(){
  const x={}
  let invalid=false
- const labels={salary:{salary:fields.period?.value==='annual'?'Annual gross salary (Rs.)':'Monthly gross salary (Rs.)'},
+ const labels={wht:{amount:(({salary:'Monthly taxable salary',rent:'Annual gross rent'})[fields.payment?.value]||'Gross payment')+' (Rs.)'},salary:{salary:fields.period?.value==='annual'?'Annual gross salary (Rs.)':'Monthly gross salary (Rs.)'},
  increase:{basic:fields.mode?.value==='private'?'Current monthly salary (Rs.)':'Basic pay on 30 June 2026 (Rs.)'},
  load:{amount:({load:'Recharge',balance:'Desired balance',usable:'Desired usable value'})[fields.mode?.value]+' (Rs.)'},
  agri:{amount:fields.mode?.value==='income'?'Annual net income (Rs.)':'Area in acres'},
@@ -25,7 +25,11 @@ function render(){
   if(labels[tool]?.[name])wrap.querySelector('label').textContent=labels[tool][name]
   const raw=input.value.trim()
   let error=''
-  if(input.type==='text'){
+  if(input.hasAttribute('data-label')){
+    x[name]=raw
+    if(name==='month'&&!/^\d{4}-(0[1-9]|1[0-2])$/.test(raw))error='Enter a month in YYYY-MM format.'
+    if(name==='month'&&fields.method.value==='auto'&&(raw<'2026-07'||raw>'2027-06'))error='Outside FY 2026-27. Select the payroll amount for income tax.'
+  }else if(input.type==='text'){
     const val=read(raw)
     if(!/^-?(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(raw)||!Number.isFinite(val))error='Enter a number, for example 1,000.'
     else if(val<Number(input.dataset.min)||val>Number(input.dataset.max||1e13))error='Enter a value from '+input.dataset.min+' to '+number(Number(input.dataset.max||1e13))+'.'
@@ -60,7 +64,7 @@ form.addEventListener('input',update)
 form.addEventListener('change',update)
 form.addEventListener('focusout',e=>{
  const el=e.target
- if(el.type==='text'&&el.value&&el.getAttribute('aria-invalid')==='false'&&/^\d+(\.\d{1,2})?$/.test(el.value))el.value=number(Number(el.value))
+ if(!el.hasAttribute('data-label')&&el.type==='text'&&el.value&&el.getAttribute('aria-invalid')==='false'&&/^\d+(\.\d{1,2})?$/.test(el.value))el.value=number(Number(el.value))
 })
 form.addEventListener('click',e=>{
  const b=e.target.closest('[data-set]')
