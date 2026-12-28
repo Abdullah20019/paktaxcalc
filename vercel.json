@@ -3,6 +3,11 @@
     "cleanUrls": false,
     "redirects": [
         {
+            "source": "/blog/fbr-iris-login-guide-2026.html",
+            "destination": "/blog/fbr-portal-guide-pakistan.html",
+            "statusCode": 301
+        },
+        {
             "source": "/blog",
             "destination": "/blog/",
             "permanent": true

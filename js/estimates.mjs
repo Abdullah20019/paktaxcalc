@@ -205,8 +205,13 @@ export function estimate(tool,x,scales){
       return result('Indicative duty',tax,[['Device value',value],['Fixed component',fixed],['Variable component',tax-fixed],['Estimated total',value+tax]],'Illustrative price bands only. Check the actual assessment in DIRBS before paying.')
     }
     case 'agri':{
-      const tax=x.mode==='land'?a*(a<=12.5?0:a<=25?300:a<=50?450:600)*(x.land==='barani'?.5:1):a<=400000?0:a<=800000?(a-400000)*.05:a<=1200000?20000+(a-800000)*.1:60000+(a-1200000)*.15
-      return result('Illustrative annual charge',tax,[['Method',x.mode==='land'?'Acreage':'Income']],'Example schedule only. Agricultural taxes vary by province and assessment year.')
+      // Punjab Act I of 1997, former schedules as substituted in 2019 and omitted in 2024.
+      const acres=x.land==='barani'?a/2:a
+      const perAcre=acres<=12.5?0:acres<=25?300:acres<=50?400:500
+      const incomeTax=a<=400000?0:a<=800000?1000:a<=1200000?2000:
+        a<=2400000?(a-1200000)*.05:a<=4800000?60000+(a-2400000)*.1:300000+(a-4800000)*.15
+      const land=x.mode==='land'
+      return result('Historical Punjab charge',land?acres*perAcre:incomeTax,land?[['Equivalent acres',String(acres)],['Per acre',perAcre]]:[['Net income',a]],'2019 schedule, removed in 2024. Excludes mature orchards. Do not use for current filing.')
     }
     case 'family':return result('Family pension share',a*rate*x.share/100,[['Pension basis',a],['Family award',a*rate],['Beneficiary share',x.share+'%']],'Use the eligible basis and share confirmed in the award. This does not establish eligibility.')
     case 'restoration':{

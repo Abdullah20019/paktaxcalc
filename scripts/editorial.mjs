@@ -4,7 +4,6 @@ export const leads={
 'business-tax-guide-pakistan':'Start with the legal owner of the business. A sole trader and a registered company can have identical turnover and still need different returns. Then separate sales, expenses and money the owner withdrew.',
 'capital-gains-tax-pakistan':'Keep the purchase documents beside the sale agreement. The dates, asset type and documented cost determine which calculation to use. Tax collected at transfer is a separate entry.',
 'cash-withdrawal-tax-guide-pakistan':'If you withdrew cash twice today, add the transactions before checking the tax line. Compare the daily total with your bank statement and check your ATL status for that date.',
-'fbr-iris-login-guide-2026':'Before resetting a password, check the address bar for iris.fbr.gov.pk. If you changed phones, make sure you can still receive messages on the number you registered with FBR.',
 'fbr-portal-guide-pakistan':'For an income tax return, start with IRIS. For a quick registration or filer check, use the public verification service. Choosing the right service first can save you a password reset.',
 'fbr-salary-tax-slabs-2025-26':'Find your annual taxable pay in the table below. The percentage in that row applies to the portion above its lower boundary. The fixed amount accounts for income in the earlier bands.',
 'file-return-if-salaried-pakistan':'Ask payroll for your annual salary certificate. Compare the salary and tax withheld with your IRIS records, especially if you moved jobs or received a bonus during the year.',

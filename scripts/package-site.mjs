@@ -1,7 +1,9 @@
-import {copyFileSync, mkdirSync, readdirSync} from 'node:fs'
+import {rmSync,copyFileSync, mkdirSync, readdirSync} from 'node:fs'
 import {dirname, join} from 'node:path'
 
 // Keep build tooling, reports and dependencies out of Vercel's static root.
+// A previous build may still contain the retired article behind the redirect.
+rmSync('public/blog/fbr-iris-login-guide-2026.html',{force:true})
 const files = [
   'ads.txt', 'robots.txt', 'llms.txt', 'sitemap.xml', 'search-index.json',
   'site.webmanifest', 'increments.svg', 'og-image.jpg', 'favicon.ico',

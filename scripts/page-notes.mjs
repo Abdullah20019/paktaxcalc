@@ -55,7 +55,6 @@ export const summaries={
  'business-tax-guide-pakistan':'Follow business income tax in Pakistan from annual receipts and eligible costs to taxable profit. Check records, deductions and how to reconcile payments.',
  'capital-gains-tax-pakistan':'Check capital gains tax basics in Pakistan. Separate disposal proceeds from taxable gain and organise acquisition dates, costs, payments and evidence.',
  'cash-withdrawal-tax-guide-pakistan':'Understand cash withdrawal tax in Pakistan. Check the daily Rs. 50,000 threshold for people outside the ATL and see how a second withdrawal changes the total.',
- 'fbr-iris-login-guide-2026':'Sign in to FBR IRIS in Pakistan, find the official login page and check recovery options when a password, mobile number or verification step causes problems.',
  'fbr-portal-guide-pakistan':'Find the right FBR portal in Pakistan for registration, income tax filing or taxpayer verification. Check your records and choose the next step in IRIS safely.',
  'file-tax-return-pakistan':'Prepare your Pakistan income tax return in FBR IRIS. Organise earnings, tax certificates and wealth details, then check submission and save the acknowledgement.',
  'filer-vs-non-filer-pakistan':'Compare filer and non-filer status in Pakistan. Learn how ATL status affects withholding, which records to check and when to verify the result with FBR online.',

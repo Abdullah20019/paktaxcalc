@@ -1,3 +1,4 @@
+import {addition,checkedSources,position,readingLinks,retired,salaryStart,salaryHelp} from './strengthen.mjs'
 import {reviewNotes} from './review-notes.mjs'
 import {expanded,taxCard,annualTables,slabs,common} from './pay-guides.mjs'
 import {filename,paths,sources,guides,dirbs,card} from './opportunities.mjs'
@@ -115,6 +116,7 @@ for(const file of files.sort()){
  pages.push({file,slug,url,guide,grade,tool,title,heading,desc,intro:intro||desc,published,existing,cat,$,noindex:['petrol-price-in-pakistan','about','contact','privacy-policy','terms-conditions','disclaimer'].includes(slug)})
 }
 pages.forEach(optimise)
+pages.forEach(position)
 const byURL=new Map(pages.map(p=>[p.url,p]))
 const navItems=[['/','Salary tax'],[salary,'Pay increase'],[pension,'Pensions'],['/calculators.html','All tools'],['/blog/','Guides']]
 const brand='<a href="/" class="brand" translate="no"><img width="40" height="40" src="/images/paktaxcalc-logo.png" alt=""><span>Pak<b>Tax</b>Calc</span></a>'
@@ -151,6 +153,7 @@ function references(p){
  if(p.tool==='pta'||/pta-|imei/.test(p.slug))source='Registration procedure checked 23 December 2026 · '+source
  if(p.url===taxCard)source='Rates checked 23 December 2026 · '+link(card,'FBR withholding card')+' · '+source
  if(sources[p.tool])source='Sources checked 23 December 2026 · '+sources[p.tool]
+ source=checkedSources(p,source)
  return '<div class="sources">'+source+'<p>Maintained by '+link('/about.html','Abdullah Masood')+' · '+link('/contact.html','Report a correction')+'</p></div>'
 }
 function related(p){
@@ -297,10 +300,15 @@ function slabTable(){
 }
 function articleForFAQ(p){
  const $=p.$
- return $('[data-content] details').toArray().flatMap(e=>{
+ const headingFAQ=['fbr-salary-tax-slabs-2025-26','salary-tax-calculator-pakistan-2026','verify-ntn-number-pakistan','zakat-guide-pakistan','pta-check-imei-online-2026','pta-tax-iphone-2026','pta-tax-guide-2026']
+ const pairs=headingFAQ.includes(p.slug)?$('[data-content] h3').toArray().flatMap(e=>{
+   const q=tidy($(e).text()),a=tidy($(e).next('p').text())
+   return q.endsWith('?')&&a&&!q.startsWith('Need PTA')?[[q,a]]:[]
+ }):[]
+ return pairs.concat($('[data-content] details').toArray().flatMap(e=>{
    const q=tidy($(e).children('summary').text()),a=tidy($(e).children('p').text())
    return q.endsWith('?')&&a?[[q,a]]:[]
- })
+ }))
 }
 function draw(p){
  const directoryPage=p.url==='/blog/'||p.slug==='calculators'
@@ -317,7 +325,7 @@ function draw(p){
  const graph=[{'@type':'BreadcrumbList',itemListElement:crumbs.map(([u,name],i)=>({'@type':'ListItem',position:i+1,name,item:domain+u}))}]
  const entity={name:heading,url:canonical,description:p.desc}
  if(guide||url===taxCard)graph.push({...entity,'@type':'Article',headline:heading,datePublished:p.published,author:{'@type':'Person',name:'Abdullah Masood',url:domain+'/about.html'},mainEntityOfPage:canonical,image:domain+'/og-image.jpg'})
- if(tool&&!guide)graph.push({...entity,'@type':'WebApplication',applicationCategory:'FinanceApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:0,priceCurrency:'PKR'}})
+ if(tool)graph.push({...entity,'@type':'WebApplication',applicationCategory:'FinanceApplication',operatingSystem:'Any',offers:{'@type':'Offer',price:0,priceCurrency:'PKR'}})
  const original=articleForFAQ(p)
  const questionsForSchema=[...original,...(p.faq||[])]
  if(questionsForSchema.length)graph.push({'@type':'FAQPage',mainEntity:questionsForSchema.map(([name,text])=>({'@type':'Question',name,acceptedAnswer:{'@type':'Answer',text}}))})
@@ -357,13 +365,13 @@ ${p.published?'<meta property="article:published_time" content="'+esc(p.publishe
    .replace(/<a href="https:\/\/www.nadra.gov.pk"[^>]*>[^<]*<\/a>/g,'NADRA')
    .replace(/<a href="https:\/\/download1.fbr.gov.pk"[^>]*>[^<]*<\/a>/g,link(fbr,'FBR'))
  const method=notes[tool]&&!guide?'<h2>'+notes[tool][0]+'</h2><p>'+notes[tool].slice(1).join('</p><p>')+'</p>':''
- const trust=url==='/'?'<small class="review">Updated for FY 2026-27 · Last reviewed 23 December 2026 · '+link(card,'FBR slabs')+' · Maintained by '+link('/about.html','Abdullah Masood')+' · '+link('/contact.html','Report a correction')+'</small>':''
+ const trust=url==='/'?'<small class="review">Updated for FY 2026-27 · Last reviewed 28 December 2026 · '+link(card,'FBR slabs')+' · Maintained by '+link('/about.html','Abdullah Masood')+' · '+link('/contact.html','Report a correction')+'</small>':''
  const print=url===taxCard?'<div class="actions"><button id="printCard">Print / Save tax card as PDF</button></div>':''
  const favorites=url==='/'?'<section class="popular"><h2>Frequently used calculators</h2>'+listing([salary,paths.bps,paths.payslip,pension,paths.reverse,paths.offers].map(u=>byURL.get(u)))+'</section>':''
  const chartControls=url===chart||url===bps?'<div class="filters"><input type="search" aria-label="Find BPS grade" id="findGrade" placeholder="Find a grade, e.g. 17…">'+link('/increments.svg','Download increment chart').replace('<a ','<a download ')+'</div>':''
- const home=url==='/'?'<h2>Monthly tax on common salaries in Pakistan</h2><p>FY 2026-27, rounded to whole rupees. Select a salary to see its full calculation.</p>'+common()+'<p>Keep a '+link(taxCard,'printable tax card')+' or compare past schedules from FBR · '+annualTables+'.</p><h2>More pay and tax tools</h2><p>'+[paths.increment,paths.rental,paths.wht,paths.gratuity,paths.leave,paths.punjab,paths.punjabToken,mobile,chart].map(u=>link(u,byURL.get(u).heading)).join(' · ')+'</p>':''
+ const home=url==='/'?salaryStart+'<p>FY 2026-27, rounded to whole rupees. Select a salary to see its full calculation.</p>'+common()+salaryHelp+'<p>Keep a '+link(taxCard,'printable tax card')+' or compare past schedules from FBR · '+annualTables+'.</p><h2>More pay and tax tools</h2><p>'+[paths.increment,paths.rental,paths.wht,paths.gratuity,paths.leave,paths.punjab,paths.punjabToken,mobile,chart].map(u=>link(u,byURL.get(u).heading)).join(' · ')+'</p>':''
  const anchor=({'Salary':'Salary tax calculator','Government pay':'Income tax calculator Pakistan','Filing':'Pakistan tax calculator'})[cat]||'Tax calculator'
- const copy=directoryPage?directory(p):`<div class="reading"><article><div class="prose">${chartControls}${home}${method}${supplement(p,scales)}<div data-content>${article}</div>${examples(p,scales)}${reviewNotes(p.file)}${questions}</div>${info[slug]?'':references(p)}</article>${info[slug]?'':related(p)}</div>`
+ const copy=directoryPage?directory(p):`<div class="reading"><article><div class="prose">${chartControls}${home}${method}${addition(p)}${supplement(p,scales)}<div data-content>${article}</div>${examples(p,scales)}${reviewNotes(p.file)}${readingLinks(p)}${questions}</div>${info[slug]?'':references(p)}</article>${info[slug]?'':related(p)}</div>`
  return `${head}
 <body>${header(p)}
 <main id="main-content" class="wrap ${guide?'article-page':''}">
@@ -377,12 +385,18 @@ ${copy}
 </main>${footer.replace('<nav aria-label="Company">','<nav aria-label="Company">'+link('/',anchor))}
 </body></html>\n`
 }
-const rendered=pages.map(p=>[p.file,draw(p).replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n')])
-for(const [file,html] of rendered)write(file,html)
+const rendered=pages.map(p=>[p.file,draw(p).replaceAll(retired,'fbr-portal-guide-pakistan.html').replace(/[ \t]+$/gm,'').replace(/\n{3,}/g,'\n\n')])
+for(const [i,[file,html]] of rendered.entries()){
+ const page=pages[i]
+ page.changed=!existsSync(file)||read(file,'utf8')!==html
+ write(file,html)
+}
 const visible=pages.filter(p=>!p.noindex)
 const today=new Date().toISOString().slice(0,10)
+const previous=load(read('sitemap.xml','utf8'),{xml:true})
+const priorDates=new Map(previous('url').toArray().map(el=>[previous(el).find('loc').text(),previous(el).find('lastmod').text()]))
 const llms=read('llms.txt','utf8').split('\n## Payroll and withholding')[0].trimEnd()
 write('llms.txt',llms+'\n\n## Payroll and withholding\n'+[...Object.values(paths),taxCard].map(u=>'- ['+byURL.get(u).heading+']('+domain+u+')').join('\n')+'\n')
-write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+visible.map(p=>'  <url><loc>'+domain+p.url+'</loc><lastmod>'+today+'</lastmod></url>').join('\n')+'\n</urlset>\n')
+write('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+visible.map(p=>'  <url><loc>'+domain+p.url+'</loc><lastmod>'+(p.changed?today:priorDates.get(domain+p.url)||today)+'</lastmod></url>').join('\n')+'\n</urlset>\n')
 write('search-index.json',JSON.stringify(visible.map(p=>({title:p.heading,url:p.url,cat:p.cat,desc:p.desc,kw:p.title,featured:['/',salary,mobile,pension,chart,...Object.values(paths),...newURLs].includes(p.url)})),null,2)+'\n')
 console.log('Generated',pages.length,'pages and',visible.length,'sitemap entries')

@@ -26,13 +26,19 @@ const errors=[]
 page.on('pageerror',e=>errors.push([page.url(),e.message]))
 const samples=['index.html','salary-increase-calculator-pakistan.html','blog/ntn-registration-guide-pakistan.html','blog/index.html','pension-calculator-pakistan.html','calculators.html','about.html','bps-17-salary-pakistan.html','embed/salary-tax-calculator.html',...Object.values(paths).map(u=>u.slice(1)),taxCard.slice(1)]
 const files=['','blog/','embed/'].flatMap(d=>readdirSync(d||'.').filter(n=>n.endsWith('.html')).map(n=>d+n))
-for(const file of before?samples.slice(0,3):files){
+const comparison=new Map([['index.html','homepage'],['pta-tax-calculator-pakistan.html','pta'],['zakat-calculator-pakistan.html','zakat'],['pension-calculator-pakistan.html','pension']])
+for(const file of before?comparison.keys():files){
   await page.goto(origin+'/'+file)
   const sample=samples.indexOf(file)
-  for(const width of before?[390,1440]:sample>=0?[360,390,768,1024,1280,1440]:[360,390,1440]){
+  for(const width of before?[390,1280]:sample>=0||comparison.has(file)?[360,390,768,1024,1280,1440]:[360,390,1440]){
     await page.setViewportSize({width,height:900})
     await page.evaluate(()=>document.fonts.ready)
-    if(sample>=0&&[390,1280,1440].includes(width))await page.screenshot({path:dir+(before?'before':'after')+'-'+sample+'-'+width+'.png'})
+    if(comparison.has(file)&&[390,1280].includes(width)){
+      const prefix=dir+comparison.get(file)+'-'+width+(before?'-before':'-after')
+      await page.screenshot({path:prefix+'.png'})
+      await page.screenshot({path:prefix+'-full.png',fullPage:true})
+    }
+    if(!before&&sample>=0&&[390,1280,1440].includes(width))await page.screenshot({path:dir+(before?'before':'after')+'-'+sample+'-'+width+'.png'})
     if(!before&&await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) errors.push([file,width,'overflow'])
   }
   if(before)continue

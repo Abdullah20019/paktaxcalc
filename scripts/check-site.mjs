@@ -1,3 +1,4 @@
+import {retired} from './strengthen.mjs'
 import {taxCard} from './pay-guides.mjs'
 import {filename,paths} from './opportunities.mjs'
 import assert from 'node:assert/strict'
@@ -9,6 +10,14 @@ import {tools} from './catalog.mjs'
 
 if (process.argv.includes('--public')) process.chdir('public')
 const root='https://paktaxcalc.com'
+const articleLinks=new Map()
+let calculators=0
+const retiredURL='/blog/'+retired,hub='/blog/fbr-portal-guide-pakistan.html'
+const config=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url)))
+const redirects=config.redirects.filter(r=>r.source===retiredURL)
+assert.deepEqual(redirects,[{source:retiredURL,destination:hub,statusCode:301}])
+assert(!existsSync(retiredURL.slice(1))&&existsSync(hub.slice(1)))
+assert(readFileSync(new URL('../css/dark-theme.css',import.meta.url),'utf8').includes('div.h-20{height:6.5rem!important}'))
 const read=f=>readFileSync(f,'utf8')
 const files=['','blog/','embed/'].flatMap(dir=>readdirSync(dir||'.').filter(n=>n.endsWith('.html')).map(n=>dir+n))
 const visible=[],titles=new Set(),descs=new Set(),ids=new Map(),links=[],errors=[]
@@ -21,6 +30,13 @@ let tags=0,blocks=0,entities=0,minWords=Infinity
 for(const f of files){
  const html=read(f),$=load(html),path='/'+f.replace(/(^|\/)index\.html$/,'$1')
  const test=(ok,what)=>check(ok,f+' '+what)
+ test(!html.includes(retired),'retired IRIS link')
+ for(const el of $('main .prose a[href],main .intro a[href]')){
+   const dest=new URL(el.attribs.href,root+path)
+   if(dest.origin!==root||dest.pathname===path)continue
+   if(!articleLinks.has(dest.pathname))articleLinks.set(dest.pathname,new Set())
+   articleLinks.get(dest.pathname).add(path)
+ }
  const all=$('[id]').map((i,e)=>e.attribs.id).get()
  ids.set(path,new Set(all))
  test(all.length===ids.get(path).size,'duplicate IDs '+all.filter((k,i)=>all.indexOf(k)!==i))
@@ -74,7 +90,7 @@ for(const f of files){
  }
  const article=entity('Article'),app=entity('WebApplication')
  if(guides.includes(f)||path===taxCard)test(article?.url===root+path&&article.author?.name&&article.headline&&Date.parse(article.datePublished),'article data')
- if($('[data-tool]').length&&!guides.includes(f))test(app?.url===root+path&&app.name&&app.offers.price===0&&app.offers.priceCurrency==='PKR'&&app.operatingSystem,'calculator data')
+ if($('[data-tool]').length)test(app?.url===root+path&&app.name&&app.offers.price===0&&app.offers.priceCurrency==='PKR'&&app.operatingSystem,'calculator data')
  if(article)test(article.headline===$('h1').text()&&article.author['@type']==='Person'&&article.image===root+'/og-image.jpg'&&article.mainEntityOfPage===root+path,'article identity')
  if(app)test(app.name===$('h1').text()&&app.offers['@type']==='Offer'&&app.applicationCategory==='FinanceApplication','application schema')
  const questions=entity('FAQPage')?.mainEntity||[]
@@ -85,6 +101,26 @@ for(const f of files){
  }
  const body=$('main').text().replace(/\s+/g,' ')
  for(const q of questions)test(q['@type']==='Question'&&q.acceptedAnswer?.['@type']==='Answer'&&body.includes(q.name)&&body.includes(q.acceptedAnswer.text),'FAQ does not match visible text '+q.name)
+ if($('[data-tool]').length){
+   calculators++
+   test(questions.length>0&&title.includes('202')||questions.length>0&&title.includes('2019'),'calculator needs a dated title and FAQ')
+ }
+ for(const key of ['title','description','image']){
+   const a=$('meta[property="og:'+key+'"]').attr('content')
+   test(a&&a===$('meta[name="twitter:'+key+'"]').attr('content'),'social tags '+key)
+ }
+ if(['blog/salary-tax-calculator-pakistan-2026.html','blog/fbr-salary-tax-slabs-2025-26.html'].includes(f)){
+   for(const heading of $('[data-content] h3')){
+     const q=$(heading).text().trim().replace(/\s+/g,' ')
+     if(q.endsWith('?'))test(questions.some(item=>item.name===q),'FAQ omitted '+q)
+   }
+ }
+ if(path==='/'){
+   for(const term of ['salary tax calculator pakistan 2026-27','tax calculator pakistan','fbr tax calculator','fbr salary tax calculator','online tax calculator','pakistan tax calculator']){
+     test(body.toLowerCase().includes(term),'missing phrase '+term)
+   }
+   for(const slug of ['1','1-5','2','3','4','5'])test($('.prose a[href="/blog/tax-on-'+slug+'-lakh-salary-pakistan.html"]').length,'missing salary link '+slug)
+ }
  if(!noindex){
    test(desc.length>=150&&desc.length<=160,'description length '+desc.length)
    if(path==='/'||path===taxCard||Object.values(paths).includes(path))test(questions.length>=2,'missing FAQ')
@@ -110,6 +146,14 @@ for(const f of files){
  if(f==='calculators.html')for(const k of Object.keys(tools))test($('.listing a[href="/'+(k==='index'?'':filename(k))+'"]').length===1,'tool '+k)
  if(f==='index.html')test(html.indexOf('data-tool="salary"')>0&&html.indexOf('data-tool="salary"')<html.indexOf('class="popular"'),'calculator order')
 }
+assert.equal(calculators,37)
+for(const f of ['sitemap.xml','llms.txt','search-index.json']){
+ assert(!read(f).includes(retired)&&read(f).includes(hub),f+' IRIS migration')
+}
+for(const slug of ['file-return-if-salaried-pakistan','file-tax-return-pakistan','income-tax-on-allowances-pakistan','income-tax-return-last-date-pakistan-2026','salary-after-tax-pakistan','tax-credits-for-salaried-persons-pakistan','wealth-statement-pakistan-2026','what-is-taxable-salary-pakistan']){
+ check(articleLinks.get('/blog/'+slug+'.html')?.size>=5,slug+' needs five in-content links')
+}
+check(articleLinks.get(hub)?.size>=8,'IRIS needs eight in-content links')
 for(const path of visible)check(incoming.get(path)?.size>=2,path+' needs contextual links from two distinct pages')
 for(const [f,url] of links){
  const path=url.pathname.replace(/\/index\.html$/,'/')
@@ -147,6 +191,15 @@ example('load',{amount:115,mode:'load',usage:'19.5'},100)
 example('load',{amount:100,mode:'balance',usage:'19.5'},115)
 example('gst',{amount:118,mode:'remove',gst:'18'},100)
 example('gst',{amount:100,mode:'add',gst:'custom',rate:0},100)
+example('agri',{mode:'land',land:'barani',amount:40},6000)
+example('agri',{mode:'land',land:'irrigated',amount:40},16000)
+example('agri',{mode:'income',amount:4800000},300000)
+example('pta',{method:'actual',amount:500,usd:280,assessed:25000},165000)
+example('pta',{method:'passport',amount:300,usd:280},26480)
+example('pta',{method:'cnic',amount:300,usd:280},28941)
+example('zakat',{amount:800000,gold:0,silver:0,due:0,debt:0,nisab:503529},20000)
+example('zakat',{amount:600000,gold:0,silver:0,due:0,debt:100000,nisab:503529},0)
+assert.equal(estimate('load',{mode:'load',amount:100,usage:'19.5'},scales).rows[4][1].toFixed(2),'72.77')
 example('cash',{amount:50000,status:'nonAtl'},0)
 example('cash',{amount:100000,status:'nonAtl'},800)
 example('cash',{amount:100000,status:'atl'},0)
@@ -187,6 +240,6 @@ example('punjabToken',{cc:'large',amount:4000000,floor:0},16000)
 example('punjab',{first:60000,second:66000,third:72000,award:60,rate:20,factor:10},31680)
 example('payslip',{basic:75000,rent:15000,medical:5000,travel:5000,other:0,method:'auto',fund:3000,deductions:0},96500)
 assert.throws(()=>estimate('slip',{amount:1,tax:2,pf:0,eobi:0,other:0}),RangeError)
-console.log({pages:files.length,guides:guides.length,tags,blocks,entities,minWords,links:links.length,indexedURLs:visible.length,errors:errors.length})
+console.log({pages:files.length,guides:guides.length,calculators,tags,blocks,entities,minWords,links:links.length,indexedURLs:visible.length,errors:errors.length})
 if(errors.length)console.error(errors.slice(0,50))
 assert.equal(errors.length,0)
