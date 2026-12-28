@@ -1,3 +1,5 @@
+import {loadCase} from './mobile-examples.mjs'
+import {salaryCases,methodFor} from './pay-scenarios.mjs'
 import {addition,checkedSources,position,readingLinks,retired,salaryStart,salaryHelp} from './strengthen.mjs'
 import {reviewNotes} from './review-notes.mjs'
 import {expanded,taxCard,annualTables,slabs,common} from './pay-guides.mjs'
@@ -190,7 +192,7 @@ function article(p){
    const scenarios=(salaryExamples[m]||'')+'<h2>How a January raise changes your take-home pay</h2><p>Suppose you earn '+money(m)+' from July through December. In January, your monthly pay rises to '+money(m+5000)+'. You receive six higher payments, so the raise adds Rs. 30,000 to this tax year’s income. Using the new monthly figure for all 12 months would count another Rs. 30,000 you never earned.</p>'+
     '<p>Your revised annual tax is '+money(raised)+'. If payroll has already deducted '+money(tax.total/2)+' by December, the balance is '+money(raised-tax.total/2)+'. Spread over six payslips, that means '+money((raised-tax.total/2)/6)+' per month. You keep '+money(5000-difference/6)+' of each Rs. 5,000 raise before any change in employee contributions.</p>'+
     '<h2>Comparing the same salary across two tax years</h2><p>At '+money(m)+' each month with no raise or bonus, the FY 2025-26 calculation gives '+money(previous)+' in annual tax. '+(previous===tax.total?'Your tax stays the same in FY 2026-27. If your bank deposit changed in July, compare the deduction lines on both slips.':'That works out to '+money((previous-tax.total)/12)+' more tax each month than in FY 2026-27. Check that the payslips you compare cover a full month and the same taxable allowances.')+'</p>'+
-    '<p>For a job change, ask the previous employer for a salary certificate. Add taxable pay from both jobs, count any bonus once and subtract the tax already deducted. See '+link('/blog/how-employer-calculates-salary-tax-pakistan.html','how payroll adjusts withholding')+' for the steps.</p>'
+    '<p>'+salaryCases[m][0]+' See '+link('/blog/how-employer-calculates-salary-tax-pakistan.html','how payroll adjusts withholding')+' when you change jobs.</p>'
    const notesByPay={
     50000:'At this salary the full year ends exactly at the first threshold. A provident fund deduction can still reduce the amount deposited. Ask payroll for the deduction code before treating it as income tax.',
     75000:'Only Rs. 300,000 of the annual total falls above the exempt band. If you joined in January with no earlier salary, six months of pay would total Rs. 450,000. Check the dates on your annual certificate.',
@@ -265,7 +267,7 @@ function articleContents(p){
      const {rows}=estimate('load',{amount,mode:'load',usage:'19.5'})
      return '<tr>'+[0,1,2,4].map(i=>'<td>'+money(rows[i][1])+'</td>').join('')+'</tr>'
    })
-   return '<h2>Prepaid recharge examples</h2><div class="scroll" tabindex="0"><table><thead><tr><th>Recharge</th><th>Advance tax</th><th>Balance credited</th><th>Service value</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div><p>These examples use the same rates across networks. Check your operator’s bundle terms and regional taxes. The calculator rounds each result after both calculations.</p>'
+   return '<h2>Prepaid recharge examples</h2><div class="scroll" tabindex="0"><table><thead><tr><th>Recharge</th><th>Advance tax</th><th>Balance credited</th><th>Service value</th></tr></thead><tbody>'+rows.join('')+'</tbody></table></div><p>'+loadCase(p).receipt+'</p>'
  }
  if($('[data-content]').length)return $('[data-content]').first().html()
    .replace(/Quick answer:\s*/gi,'')
@@ -364,7 +366,8 @@ ${p.published?'<meta property="article:published_time" content="'+esc(p.publishe
    .replace(/<a href="https:\/\/dirbs.pta.gov.pk\/?"[^>]*>[^<]*<\/a>/g,link(dirbs,'FBR mobile registration guidance'))
    .replace(/<a href="https:\/\/www.nadra.gov.pk"[^>]*>[^<]*<\/a>/g,'NADRA')
    .replace(/<a href="https:\/\/download1.fbr.gov.pk"[^>]*>[^<]*<\/a>/g,link(fbr,'FBR'))
- const method=notes[tool]&&!guide?'<h2>'+notes[tool][0]+'</h2><p>'+notes[tool].slice(1).join('</p><p>')+'</p>':''
+ const explanation=tool==='load'?loadCase(p).method:methodFor(p,notes[tool])
+ const method=explanation&&!guide?'<h2>'+explanation[0]+'</h2><p>'+explanation.slice(1).join('</p><p>')+'</p>':''
  const trust=url==='/'?'<small class="review">Updated for FY 2026-27 · Last reviewed 28 December 2026 · '+link(card,'FBR slabs')+' · Maintained by '+link('/about.html','Abdullah Masood')+' · '+link('/contact.html','Report a correction')+'</small>':''
  const print=url===taxCard?'<div class="actions"><button id="printCard">Print / Save tax card as PDF</button></div>':''
  const favorites=url==='/'?'<section class="popular"><h2>Frequently used calculators</h2>'+listing([salary,paths.bps,paths.payslip,pension,paths.reverse,paths.offers].map(u=>byURL.get(u)))+'</section>':''

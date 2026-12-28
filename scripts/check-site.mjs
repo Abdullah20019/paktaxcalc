@@ -11,6 +11,7 @@ import {tools} from './catalog.mjs'
 if (process.argv.includes('--public')) process.chdir('public')
 const root='https://paktaxcalc.com'
 const articleLinks=new Map()
+const paragraphs=new Map()
 let calculators=0
 const retiredURL='/blog/'+retired,hub='/blog/fbr-portal-guide-pakistan.html'
 const config=JSON.parse(readFileSync(new URL('../vercel.json',import.meta.url)))
@@ -128,6 +129,13 @@ for(const f of files){
    test(!$('table').toArray().some(el=>!$(el).parents('.scroll').length),'table without scroll container')
    const copy=$('main').clone()
    copy.find('nav,form,button,script,style,noscript,select,[hidden],details:not([open]),.related,.sources,.review,[data-tool],.actions,.filters').remove()
+   for(const element of $('main p')){
+     const paragraph=$(element).text().replace(/\s+/g,' ').trim()
+     if(paragraph.split(' ').length<20)continue
+     const previous=paragraphs.get(paragraph)
+     test(!previous||previous===f,'paragraph repeated from '+previous+': '+paragraph.slice(0,70))
+     paragraphs.set(paragraph,f)
+   }
    copy.find('*').append(' ')
    const words=copy.text().trim().split(/\s+/).filter(word=>/[\p{L}\p{N}]/u.test(word)).length
    minWords=Math.min(minWords,words)

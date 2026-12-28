@@ -31,13 +31,15 @@ const metadata={
  'zakat-guide-pakistan':['Zakat Nisab 2026-27 Pakistan | Gold, Savings & Bank Rules','Zakat nisab in Pakistan for 2026-27',
  'Check Pakistan’s 2026 bank zakat threshold, gold and silver nisab rules, and how to value savings and business stock. Check bank deductions against zakat.'],
  'vehicle-token-tax-calculator-pakistan':['Islamabad Vehicle Token Tax Calculator 2026-27 | ICT'],
- 'cash-withdrawal-tax-calculator-pakistan':['Cash Withdrawal Tax Calculator 2026-27 | Rs. 50,000 Limit'],
+ 'cash-withdrawal-tax-calculator-pakistan':['Cash Withdrawal Tax Calculator Pakistan 2026-27 | Rs. 50,000'],
+ 'salary-slip-generator-pakistan':['Online Salary Slip Generator Pakistan 2026-27 | PDF'],
+ 'federal-government-pension-calculator-pakistan':['Federal Pension Calculator Pakistan 2026 | Civil Service'],
  'family-pension-calculator-pakistan':['Family Pension Calculator Pakistan 2026 | Award Shares'],
  'pension-restoration-calculator-pakistan':['Pension Restoration Calculator Pakistan 2026 | Dates'],
  'promotion-salary-calculator-pakistan':['Promotion Salary Calculator Pakistan 2026 | BPS Fixation'],
  'sales-tax-calculator-pakistan':['GST Calculator Pakistan 2026-27 | Add or Remove Sales Tax'],
  'business-tax-calculator-pakistan':['Business Income Tax Calculator Pakistan 2026-27','Income tax on business profits in Pakistan'],
- 'property-tax-calculator-pakistan':['Property Tax 2026-27 | Lahore, Karachi & Islamabad','Property tax calculator for buyers and sellers',
+ 'property-tax-calculator-pakistan':['Property Tax Calculator Pakistan 2026-27 | Buyer & Seller','Property tax calculator for buyers and sellers',
  'Estimate property transfer costs in Lahore, Karachi and Islamabad. Check federal buyer or seller withholding separately from local fees and annual property tax.'],
  'freelancer-tax-calculator-pakistan':['Freelancer Tax Calculator Pakistan 2026-27 | Local & Export'],
  'armed-forces-pension-calculator-pakistan':['Army Pension Calculator Pakistan 2026 | Armed Forces'],
@@ -54,7 +56,7 @@ export function position(p){
  if(p.url==='/'){
    p.intro='This online tax calculator shows Rs. 500 monthly tax on Rs. 100,000 of salary. Enter your pay to see what you keep.'
    p.faq=[['How do I enter a midyear raise in the salary tax calculator?','Choose annual pay and enter total taxable salary for the year. Add the months at your old salary and the months at the new salary. Enter a taxable bonus only once.'],
-   ['Is Tax Calculator Pakistan an official FBR tax calculator?','PakTaxCalc is independent. The salary estimate uses FBR’s published rates. Sign in to IRIS to file your return and check your official record.'],
+   ['Is Tax Calculator Pakistan an official FBR tax calculator?','No. PakTaxCalc is independent. The salary estimate uses FBR’s published rates. Sign in to IRIS to file your return and check your official record.'],
    ['Which tax year should I select in the Pakistan tax calculator?','Use FY 2026-27 for pay from July 2026 to June 2027. For income earned from July 2025 to June 2026, select FY 2025-26.'],...p.faq.filter(([q])=>!/How do I calculate income tax on salary/.test(q))]
  }
  if(p.slug==='fbr-portal-guide-pakistan'){
@@ -98,7 +100,7 @@ export function checkedSources(p,existing){
 
 export const salaryStart=prose(`
 #Salary Tax Calculator Pakistan 2026-27
-Use the monthly amount before tax. For twelve equal payments of Rs. 150,000, annual taxable pay is Rs. 1,800,000. Subtract Rs. 1,200,000, apply 11% to the remaining Rs. 600,000 and add the Rs. 6,000 base tax. That gives Rs. 72,000 a year, or Rs. 6,000 per month.
+Start with monthly taxable pay before deductions. For twelve equal payments of Rs. 150,000, annual taxable pay is Rs. 1,800,000. Subtract Rs. 1,200,000, apply 11% to the remaining Rs. 600,000 and add the Rs. 6,000 base tax. That gives Rs. 72,000 a year, or Rs. 6,000 per month.
 `)
 export const salaryHelp=prose(`
 #How to check an FBR tax calculator result
@@ -142,9 +144,9 @@ ${table(['Punjab basis','Measure','Value to enter'],[
  ['Silver or mixed eligible assets','612.32 g of silver','612.32 × the dated silver price per gram']])}
 Section 2(r) of the ${link(zakatAct,'Punjab Zakat and Ushr Act')} specifies those weights. Recalculate the rupee equivalent on your valuation date using a quote for the same unit and purity. This page has no live metal feed. The bank figure stays tied to its notice even when gold or silver prices change.
 #Gold zakat calculator and silver valuation
-For one tola of eligible jewellery, a matching price per tola is already the value of that piece. For a price per gram, use the measured metal weight in grams. Exclude stones from that weight. Enter the result in Value of gold. Value silver separately using its own quote. At 2.5%, each qualifying Rs. 100,000 of metal value contributes Rs. 2,500 once the conditions are met.
+To calculate zakat on gold, weigh the jewellery and record the purity quoted by the jeweller. For one tola of eligible jewellery, a matching price per tola is already the value of that piece. For a price per gram, use the measured metal weight in grams. Exclude stones from that weight. Enter the result in Value of gold. Value silver separately using its own quote. At 2.5%, each qualifying Rs. 100,000 of metal value contributes Rs. 2,500 once the conditions are met.
 #Zakat on savings, salary and business stock
-If a salary payment left Rs. 40,000 in a bank account whose closing balance is Rs. 240,000, enter Rs. 240,000 once. For trading stock, work out the eligible market value separately. Include that value with the eligible cash total in this form, and keep the inventory worksheet for your records. Enter collectible invoices separately and exclude customer payments already in the account.
+When checking zakat on salary, count the savings you still hold on your valuation date. If a salary payment left Rs. 40,000 in a bank account whose closing balance is Rs. 240,000, enter Rs. 240,000 once. For trading stock, work out the eligible market value separately. Include that value with the eligible cash total in this form, and keep the inventory worksheet for your records. Enter collectible invoices separately and exclude customer payments already in the account.
 For a mixed balance of Rs. 800,000 after eligible liabilities, the result is Rs. 20,000 when the holding period and applicable threshold are met. Check the <a href="/blog/zakat-guide-pakistan.html">zakat guide for bank deductions and fitrana</a> before combining receipts.`,
  'zakat-guide-pakistan':`
 #Zakat deduction from a bank account in Punjab
