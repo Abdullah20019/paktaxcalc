@@ -121,7 +121,8 @@ pages.forEach(optimise)
 pages.forEach(position)
 const byURL=new Map(pages.map(p=>[p.url,p]))
 const navItems=[['/','Salary tax'],[salary,'Pay increase'],[pension,'Pensions'],['/calculators.html','All tools'],['/blog/','Guides']]
-const brand='<a href="/" class="brand" translate="no"><img width="40" height="40" src="/images/paktaxcalc-logo.png" alt=""><span>Pak<b>Tax</b>Calc</span></a>'
+const wordmark=read('images/paktaxcalc-logo.svg','utf8').trim().replace(/>\s+</g,'><')
+const brand='<a href="/" class="brand" translate="no" aria-label="PakTaxCalc">'+wordmark+'</a>'
 const icon=path=>'<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>'
 const header=p=>`<a class="skip" href="#main-content">Skip to content</a>
 <header class="mast"><div class="wrap bar">${brand}<nav id="mobileMenu" aria-label="Main">${navItems.map(([url,t])=>'<a href="'+url+'" '+(p.url===url||p.guide&&url==='/blog/'?'aria-current="page"':'')+'>'+t+'</a>').join('')}</nav>
@@ -347,7 +348,11 @@ function draw(p){
 <meta name="twitter:card" content="summary_large_image">
 ${['og','twitter'].map(prefix=>Object.entries({title:p.title,description:p.desc,image:domain+'/og-image.jpg'}).map(([k,v])=>'<meta '+(prefix==='og'?'property':'name')+'="'+prefix+':'+k+'" content="'+esc(v)+'">').join('\n')).join('\n')}
 ${p.published?'<meta property="article:published_time" content="'+esc(p.published)+'">':''}
-<link rel="icon" href="/favicon.ico">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/images/paktaxcalc-mark.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="#fafaf8">
 <script>try{if(localStorage.getItem('ptc-theme')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>

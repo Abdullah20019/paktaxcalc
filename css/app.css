@@ -103,9 +103,10 @@ button:hover{color:var(--green)}
 .bar,.brand,.controls,.bar nav,.row,.filters,.actions,footer nav{display:flex;align-items:center}
 .bar,.row{justify-content:space-between;gap:16px}
 .bar{min-height:76px}
-.brand{font-size:22px;letter-spacing:-.9px;font-weight:600;color:var(--ink);gap:8px}
-.brand img{background:white;object-fit:cover;clip-path:inset(21% round 4px);transform:scale(1.75)}
-.brand b{font-weight:600;color:var(--green)}
+.brand svg{display:block;width:154px;height:auto}
+[data-theme="dark"] .brand .ink{fill:var(--ink)}
+[data-theme="dark"] .brand .emerald{fill:var(--green)}
+[data-theme="dark"] .brand path[fill="#fff"]{fill:var(--paper)}
 .bar nav{gap:28px}
 .bar nav a{font-size:14px;color:var(--soft);font-weight:500;padding:12px 0}
 .bar a:hover,.bar a[aria-current]{color:var(--green);text-decoration:none}
@@ -236,8 +237,7 @@ progress::-webkit-progress-value{background:var(--green)}
 }
 @media(max-width:560px){
  .wrap{width:calc(100% - 32px)}
- .brand{font-size:19px;gap:4px}
- .brand img{width:32px;height:32px}
+ .brand svg{width:132px}
  .controls{gap:4px}
  .controls button{padding:0 8px;border:0}
  .intro{margin:24px 0}

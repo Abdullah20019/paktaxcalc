@@ -65,6 +65,13 @@ for(const f of files){
    labels.set(label,f)
  }
  const noindex=$('meta[name=robots]').attr('content')?.includes('noindex')
+ test($('head link[rel="icon"][type="image/svg+xml"]').attr('href')==='/images/paktaxcalc-mark.svg','missing vector favicon')
+ test($('head link[rel="apple-touch-icon"]').attr('href')==='/apple-touch-icon.png','missing home screen icon')
+ if(!f.startsWith('embed/')){
+   for(const location of ['header','footer']){
+     test($(location+' .brand[href="/"][aria-label="PakTaxCalc"] svg').length===1,'missing wordmark in '+location)
+   }
+ }
  if(!noindex)visible.push(path)
  if(f.startsWith('embed/')){
    test(noindex&&!html.includes('adsbygoogle'),'embed indexing or ad tag')
